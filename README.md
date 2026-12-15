@@ -113,7 +113,7 @@ mabbs-linux-atlas/
 │                              walkies, portal, statuspod, flows
 ├── research/                  三份研究底稿 + JSON（~3,460 行 / 434 KB）：initramfs、runtime、network-host
 ├── docs/architecture-report.md 综合中文分析报告
-└── screenshots/               最终成品截图（桌面 18 张、移动 4 张、上游线上终端 1 张）+ qa-report.json
+└── screenshots/               最终成品截图（桌面/机关 18 张、上线实拍 1 张、移动 4 张、上游线上终端 1 张）+ qa-report.json
 ```
 
 ### 数据从哪里来
@@ -139,15 +139,17 @@ mabbs-linux-atlas/
 
 | 项目 | 结果 |
 |---|---|
-| `npm run build` | 成功；JS 783 kB（gzip 221 kB）、CSS 76 kB（gzip 18 kB）、字体资源约 213 kB；`dist/` 仅含本站构建产物（不含任何原版运行时 / live） |
+| `npm run build` | 成功；JS 783 kB（gzip 221 kB）、CSS 76 kB（gzip 18 kB）、字体资源约 213 kB；`dist/` 仅 1.1 MB，只含本站构建产物（不含任何原版运行时 / live） |
+| **GitHub Pages 部署** | `main` push 触发 Actions run [#49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)：`npm ci` → `npm run build` → 产物校验 → `upload-pages-artifact` → `deploy-pages`，Build 与 Deploy 均 success；<https://mabbs.github.io/linux-atlas/> 返回 200 且标题/资源正确 |
+| **上线后全量回归** | 对 `https://mabbs.github.io/linux-atlas/` 重新跑完整 QA：桌面十站、试驾终端、hostfs/VLESS 开关、图谱→P2P 跳转、`Esc` 回总览全部通过；移动端 390×844 正常；**0 console/page error**。访问 `live/`、`vmlinux.wasm`、`initramfs.cpio`、`vendor/linux/vmlinux.wasm` 均为 **404**（上游运行时未上传）；`screenshots/qa-report.json` 即这次上线回归的记录 |
 | 桌面 1440×900（Chrome + Metal，`?quality=high`） | 总览 + 十站面板 + 图谱六节截图全部完成；**0 console error / 0 pageerror**；面板滚动正常；终端演示 `list 1` / `show 5` / `ls /bin` 输出正确；hostfs 切换、VLESS 切换、熵滴计数、图谱→机关跳转、`Esc` 回总览均通过 |
 | 性能自适应（同一 1440×900 无头环境） | 默认 auto：识别 Intel KBL 核显 → 0.62× 起步 → 稳定 0.5× / `is-lowfx=true`；帧率约 15–29 fps（随视角/机器负载波动）。全画质约 8–13 fps；无报错 |
 | 深链 `/#vless`（生产构建） | 自动打开 07 秘密隧道；`transform:none`、`right=1416`、hash 保持；关闭后清空 hash |
 | 移动端 390×844 DPR2（触摸） | 总览、机关面板、图谱无横向溢出；隐藏 dock 不再拦截抽屉按钮；「下一站」02→03→04 正确；关闭回总览；0 错误 |
-| 真实启动外链 | 顶栏与图谱页脚均指向 `https://mabbs.github.io/linux/`；2026-12-15 用 headless Chrome 实测该线上地址返回 200、`crossOriginIsolated=true`、`#status-text=ready`，并显示真实内核启动日志、彩色 `blog` 帮助与 `root@Mayx-Blog` 提示符，无 console/page error；截图 `screenshots/23-live-online.png` |
-| 产物 | `screenshots/qa-report.json` 记录全部机器可读结果；`dist/` 与 `research/` 一并交付 |
+| 真实启动外链 | 顶栏与图谱页脚均指向 `https://mabbs.github.io/linux/`（`target=_blank`）；2026-12-15 用 headless Chrome 实测该线上地址返回 200、`crossOriginIsolated=true`、`#status-text=ready`，并显示真实内核启动日志、彩色 `blog` 帮助与 `root@Mayx-Blog` 提示符，无 console/page error；截图 `screenshots/23-live-online.png`。上线回归中再次打开上游线上终端：ready、isolated、0 errors |
+| 产物 | `screenshots/qa-report.json` 为对线上 Pages 的最终回归记录（`base = https://mabbs.github.io/linux-atlas/`，含 `upstream_live` 实测）；上线实拍见 `screenshots/24-pages-deployed.png`。`dist/` 由 CI 每次构建，不入库 |
 
-完整数据见 [`docs/architecture-report.md`](docs/architecture-report.md) §9 与 [`screenshots/qa-report.json`](screenshots/qa-report.json)。
+完整数据见 [`docs/architecture-report.md`](docs/architecture-report.md) §9 与 [`screenshots/qa-report.json`](screenshots/qa-report.json)。`qa-report.json` 记录的是**已上线站点**的回归结果；工作流运行记录见 [Actions #49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)。
 
 ## 截图索引
 
@@ -162,7 +164,7 @@ mabbs-linux-atlas/
 | | `08-vless-standby.png` / `12-vless-active.png` | `19-mobile-overview.png` |
 | | `09-status.png` | `20-mobile-kernel.png` |
 | | `10-isolation.png` | `21-mobile-gateway.png` |
-| | `11-entropy.png` | `22-mobile-atlas.png` · `23-live-online.png` |
+| | `11-entropy.png` | `22-mobile-atlas.png` · `23-live-online.png` · `24-pages-deployed.png` |
 
 ## 边界与诚实声明
 

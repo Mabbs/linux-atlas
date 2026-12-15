@@ -404,13 +404,14 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 - **原仓库**：`mabbs-linux/` 为干净克隆，未修改；`HEAD 37325d9`；tracked 53 文件 6,622,918 B。
 - **initramfs**：独立 Python 解包得到 36 条真实条目 + trailer、大小/权限/SHA 清单；Node 22 与真实浏览器中启动原版 initramfs，验证 `uname`、`httpd`、`status.cgi`。
 - **网站**：Vite 7 构建成功（JS 782.95 kB / gzip 220.73 kB；CSS 76.42 kB / gzip 18.13 kB；字体约 213 kB）；`dist/` 仅 **1.1 MB**，不含任何原版运行时或 `live` 副本。
-- **GitHub Pages 部署**：`.github/workflows/deploy.yml` 在 push `main` 后执行 `npm ci → npm run build → upload-pages-artifact → deploy-pages`；发布前校验 `dist/index.html`、无 `dist/live`/原版运行时、构建产物包含上游真实启动外链。上线地址：<https://mabbs.github.io/linux-atlas/>。
+- **GitHub Pages 部署**：`.github/workflows/deploy.yml` 在 push `main` 后执行 `npm ci → npm run build → upload-pages-artifact → deploy-pages`；发布前校验 `dist/index.html`、无 `dist/live`/原版运行时（`vmlinux`、`initramfs`、`busybox`）、构建产物包含上游真实启动外链。2026-12-15 首次运行 [Actions #49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)：Build static atlas 与 Deploy to GitHub Pages 两个 job 均 success；上线地址 <https://mabbs.github.io/linux-atlas/> 返回 HTTP 200，标题与相对资源正确；`/linux-atlas/live/`、`/linux-atlas/vmlinux.wasm`、`/linux-atlas/initramfs.cpio`、`/linux-atlas/vendor/linux/vmlinux.wasm` 均返回 **404**，证明上游运行时没有进入 Pages 产物。
+- **上线后全量回归**：针对 `https://mabbs.github.io/linux-atlas/` 重新运行整套 headless Chrome QA（桌面十站 + 演示终端 `list 1` + VLESS/hostfs 开关 + 图谱 25 行/10 卡/6 数据流卡 + 图谱→P2P + `Esc` 回总览；移动端 390×844 触摸「下一站」02→03 与关闭；上游真实终端 `ready`、`isolated=true`、0 errors）：全部通过，`screenshots/qa-report.json` 即这次上线回归的机器可读记录（`tested_at = 2026-12-15T10:23:13+00:00`，`base = https://mabbs.github.io/linux-atlas/`）。上线实拍见 `screenshots/24-pages-deployed.png`。
 - **桌面（1440×900，Chrome + Metal，`?quality=high` 锁定全画质）**：总览、10 个机关面板全部打开无控制台错误；面板宽度/滚动正常（`scrollHeight` 1031–1261 px，`clientHeight` 526–547 px）；终端 `list 1` / `show 5` / `ls /bin` 输出命中预期；hostfs 解绑/挂载状态同步；VLESS 开关切换 `env.state.vlessMode` 与状态文案；熵滴新增；架构图谱 6 个导航、25 行 initramfs 表、10 张机关卡、6 张数据流卡；从图谱卡片跳转到 P2P 面板成功；`Esc` 回到总览、hash 清除、pins 恢复。
 - **性能自适应**：同一 1440×900 环境下，默认 auto 模式识别到 Intel KBL 核显后从 0.62× 起步并稳定在 0.5×、`is-lowfx=true`；两种模式测得的帧率见 §8.1，页面无报错。中途还修复了隐藏 dock 拦截移动端抽屉按钮、图谱时间线横向溢出两个移动端问题。
 - **深链**：直接访问 `#vless`（生产构建）可自动打开面板（等待首帧后滑入，`transform:none`）；关闭后 hash 清空。
 - **移动端（390×844，DPR 2，触摸）**：总览无横向溢出（`scrollWidth=390`）；底部 dock 可横滑；点击「内核」→ 触摸「下一站」正确到 03 网关（修复了一次隐藏 dock 挡住面板按钮的 bug）→ 关闭回总览；图谱 `scrollWidth=390`，时间线不再强制撑宽；无控制台错误。
 - **真实启动外链**：站点顶栏与图谱页脚均为 `https://mabbs.github.io/linux/`（`target=_blank`，不内嵌、不代理）；headless Chrome 实测线上终端 `ready` 且显示完整帮助，截图见 [`screenshots/23-live-online.png`](../screenshots/23-live-online.png)。分析阶段曾在工作区临时副本上验证原版启动与 coi 自刷新（一次 `Failed to fetch` 后 ready）；该副本已从本站仓库/构建产物中移除，`public/live` 不再存在。
-- **产物**：最终截图 23 张（桌面 18、移动 4、上游线上终端 1）+ `qa-report.json` 在 [`screenshots/`](../screenshots/)；测量来自硬件加速 Chrome（`--use-angle=metal`）的无头环境（本机 Intel KBL 核显），首帧与帧率受冷启动/机器负载影响会波动，不代表前台真机或其它 GPU 的上限。复现 QA 时在 URL 后加 `?quality=high` 即可得到与截图一致的全画质；不加参数为默认自适应模式。
+- **产物**：最终截图 24 张（桌面/机关 18、上线实拍 1、移动 4、上游线上终端 1）+ `qa-report.json` 在 [`screenshots/`](../screenshots/)；测量来自硬件加速 Chrome（`--use-angle=metal`）的无头环境（本机 Intel KBL 核显），首帧与帧率受冷启动/机器负载影响会波动，不代表前台真机或其它 GPU 的上限。复现 QA 时在 URL 后加 `?quality=high` 即可得到与截图一致的全画质；不加参数为默认自适应模式。
 
 ### 已知限制
 

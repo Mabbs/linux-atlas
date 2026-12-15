@@ -1,0 +1,178 @@
+{
+  "base": "https://mabbs.github.io/linux-atlas/",
+  "tested_at": "2026-12-15T10:23:13+00:00",
+  "desktop": {
+    "overview": {
+      "title": "MAYX//LINUX — 把一台 Linux，摆上桌面。",
+      "dock": 11,
+      "pins": 10,
+      "ready": true,
+      "firstFrameMs": 5913,
+      "liveHref": "https://mabbs.github.io/linux/",
+      "liveTarget": "_blank",
+      "links": [
+        "#overview",
+        "https://mabbs.github.io/linux/",
+        "https://github.com/Mabbs/linux"
+      ]
+    },
+    "terminal_demo": {
+      "list_has_post": true,
+      "simulated_label": true
+    },
+    "stations": {
+      "terminal": {
+        "h2": "终端之窗",
+        "title": "01 终端之窗 · THE TERMINAL — MAYX//LINUX",
+        "scrollH": 1113,
+        "clientH": 547,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "kernel": {
+        "h2": "内核机箱",
+        "title": "02 内核机箱 · WASM RIG-01 — MAYX//LINUX",
+        "scrollH": 1105,
+        "clientH": 526,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "gateway": {
+        "h2": "互联网网关",
+        "title": "03 互联网网关 · FETCH GATEWAY — MAYX//LINUX",
+        "scrollH": 1211,
+        "clientH": 526,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "blog": {
+        "h2": "博客手账",
+        "title": "04 博客手账 · BLOG CLI — MAYX//LINUX",
+        "scrollH": 1125,
+        "clientH": 547,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "hostfs": {
+        "h2": "本地挂载盘",
+        "title": "05 本地挂载盘 · HOSTFS DRIVE — MAYX//LINUX",
+        "scrollH": 1047,
+        "clientH": 547,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "p2p": {
+        "h2": "局域对讲机",
+        "title": "06 局域对讲机 · WEBRTC P2P — MAYX//LINUX",
+        "scrollH": 1128,
+        "clientH": 526,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "vless": {
+        "h2": "秘密隧道",
+        "title": "07 秘密隧道 · VLESS TUNNEL — MAYX//LINUX",
+        "scrollH": 1039,
+        "clientH": 526,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "status": {
+        "h2": "状态仪表",
+        "title": "08 状态仪表 · STATUS POD :80 — MAYX//LINUX",
+        "scrollH": 1204,
+        "clientH": 526,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "isolation": {
+        "h2": "隔离电源",
+        "title": "09 隔离电源 · ISOLATION LAMP — MAYX//LINUX",
+        "scrollH": 1261,
+        "clientH": 547,
+        "widget": true,
+        "pinsOpacity": "0"
+      },
+      "entropy": {
+        "h2": "熵源咖啡",
+        "title": "10 熵源咖啡 · ENTROPY BREW — MAYX//LINUX",
+        "scrollH": 1031,
+        "clientH": 547,
+        "widget": true,
+        "pinsOpacity": "0"
+      }
+    },
+    "vless_toggle": {
+      "mode": true,
+      "bodyClass": true,
+      "status": "VLESS · 经 WSS 隧道到远端，由服务端出网"
+    },
+    "hostfs_toggle": {
+      "mounted": false,
+      "state": "已解绑 · 数据流暂停"
+    },
+    "atlas": {
+      "open": true,
+      "nav": 6,
+      "tableRows": 25,
+      "stationCards": 10,
+      "flowCards": 6,
+      "footerLinks": [
+        "https://mabbs.github.io/linux/"
+      ],
+      "scrollH": 8726
+    },
+    "atlas_to_station": {
+      "atlasOpen": false,
+      "active": "p2p",
+      "h2": "局域对讲机"
+    },
+    "back_overview": {
+      "panel": false,
+      "hash": "",
+      "pins": "1",
+      "homeActive": true
+    },
+    "errors": []
+  },
+  "mobile": {
+    "overview": {
+      "mobile": true,
+      "scrollW": 390,
+      "innerW": 390,
+      "dock": 11
+    },
+    "kernel": {
+      "title": "02 内核机箱 · WASM RIG-01 — MAYX//LINUX",
+      "h2": "内核机箱",
+      "panelTop": 203,
+      "scrollH": 1162,
+      "dockOpacity": "0"
+    },
+    "next": {
+      "title": "03 互联网网关 · FETCH GATEWAY — MAYX//LINUX",
+      "h2": "互联网网关"
+    },
+    "close": {
+      "panel": false,
+      "title": "MAYX//LINUX — 把一台 Linux，摆上桌面。",
+      "hash": ""
+    },
+    "atlas": {
+      "open": true,
+      "scrollW": 390,
+      "clientW": 390
+    },
+    "errors": []
+  },
+  "errors": [],
+  "upstream_live": {
+    "url": "https://mabbs.github.io/linux/",
+    "http_status": 200,
+    "title": "Mayx's Blog Terminal",
+    "ready": true,
+    "status_text": "ready",
+    "cross_origin_isolated": true,
+    "errors": []
+  }
+}
