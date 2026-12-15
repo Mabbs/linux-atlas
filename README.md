@@ -10,7 +10,7 @@
 
 ## 立即打开
 
-在线站点（GitHub Pages）：**https://mabbs.github.io/linux-atlas/**。`main` 分支每次 push 都会由 GitHub Actions 自动构建并发布，工作流见 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)。
+在线站点（GitHub Pages）：**<https://mabbs.github.io/linux-atlas/>**。`main` 分支每次 push 都会由 GitHub Actions 自动构建并发布，工作流见 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)。
 
 本地运行：
 
