@@ -145,8 +145,8 @@ mabbs-linux-atlas/
 | 项目 | 结果 |
 |---|---|
 | `npm run build` | 成功；JS 791 kB（gzip 223 kB）、CSS 78 kB（gzip 18 kB）、字体资源约 213 kB；`dist/` 仅约 1.1 MB，只含本站构建产物（不含任何原版运行时 / live） |
-| **GitHub Pages 部署** | `main` push 触发 Actions run [#49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)：`npm ci` → `npm run build` → 产物校验 → `upload-pages-artifact` → `deploy-pages`，Build 与 Deploy 均 success；<https://mabbs.github.io/linux-atlas/> 返回 200 且标题/资源正确 |
-| **上线后全量回归** | 对 `https://mabbs.github.io/linux-atlas/` 重新跑完整 QA：桌面十站、试驾终端、hostfs/VLESS 开关、图谱→P2P 跳转、`Esc` 回总览全部通过；移动端 390×844 正常；**0 console/page error**。访问 `live/`、`vmlinux.wasm`、`initramfs.cpio`、`vendor/linux/vmlinux.wasm` 均为 **404**（上游运行时未上传）；`screenshots/qa-report.json` 即这次上线回归的记录 |
+| **GitHub Pages 部署** | `main` push 触发 Actions：`npm ci` → `npm run build` → 产物校验 → `upload-pages-artifact` → `deploy-pages`。首次上线 run [#49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)、验证记录 run [#49518440417](https://github.com/Mabbs/linux-atlas/actions/runs/49518440417)、**本轮视觉修整 run [#49527244661](https://github.com/Mabbs/linux-atlas/actions/runs/49527244661)** 的 Build 与 Deploy 均 success；当前 <https://mabbs.github.io/linux-atlas/> 返回 200，资源已更新为 `index-CpTsJ5KH.js` / `index-BfrCYnqL.css` |
+| **上线后全量回归** | 对 `https://mabbs.github.io/linux-atlas/` 重新跑完整 QA：桌面十站、试驾终端、hostfs/VLESS 开关、图谱→P2P 跳转、`Esc` 回总览全部通过；移动端 390×844 正常；**0 console/page error**。线上另验证自由视角：拖拽后 `exploring=true / heroOpacity=0 / hintOpacity=1`，点「全景」后恢复；上游真实终端 `ready / crossOriginIsolated=true / 0 errors`。访问 `/linux-atlas/live/`、`vmlinux.wasm`、`initramfs.cpio`、`vendor/linux/vmlinux.wasm` 均为 **404**（上游运行时未上传）；`screenshots/qa-report.json` 即本轮上线回归记录（`tested_at=2026-12-15T11:16:16+00:00`） |
 | 桌面 1440×900（Chrome + Metal，`?quality=high`） | 总览 + 十站面板 + 图谱六节截图全部完成；**0 console error / 0 pageerror**；面板滚动正常；终端演示 `list 1` / `show 5` / `ls /bin` 输出正确；hostfs 切换、VLESS 切换、熵滴计数、图谱→机关跳转、`Esc` 回总览均通过 |
 | 性能自适应（同一 1440×900 无头环境） | 默认 auto：识别 Intel KBL 核显 → 0.62× 起步 → 稳定 0.5× / `is-lowfx=true`；帧率约 13–29 fps（随视角/机器负载波动）。全画质约 7–13 fps；无报错 |
 | 本轮视觉修复回归（本地生产构建） | 光影：拖拽至左/右/俯/仰多角度截图，光柱均为柔边、无硬边切模型；hero 在自由视角自动让位、回全景后恢复（`is-exploring`、`heroOpacity`、`hintOpacity` 断言通过）。挂载盘：驱动端 USB-C 接头 → 线缆 → 机箱插座插头全程可见；`06-hostfs.png` 可核对。侧面板：`WASM / Rig / 01` 改动态测宽后不再重叠。十站面板、终端演示、VLESS/hostfs 开关、图谱跳转、移动端全部再次通过，0 报错 |
@@ -155,7 +155,7 @@ mabbs-linux-atlas/
 | 真实启动外链 | 顶栏与图谱页脚均指向 `https://mabbs.github.io/linux/`（`target=_blank`）；2026-12-15 用 headless Chrome 实测该线上地址返回 200、`crossOriginIsolated=true`、`#status-text=ready`，并显示真实内核启动日志、彩色 `blog` 帮助与 `root@Mayx-Blog` 提示符，无 console/page error；截图 `screenshots/23-live-online.png`。上线回归中再次打开上游线上终端：ready、isolated、0 errors |
 | 产物 | `screenshots/qa-report.json` 为对线上 Pages 的最终回归记录（`base = https://mabbs.github.io/linux-atlas/`，含 `upstream_live` 实测）；上线实拍见 `screenshots/24-pages-deployed.png`。`dist/` 由 CI 每次构建，不入库 |
 
-完整数据见 [`docs/architecture-report.md`](docs/architecture-report.md) §9 与 [`screenshots/qa-report.json`](screenshots/qa-report.json)。`qa-report.json` 记录的是**已上线站点**的回归结果；工作流运行记录见 [Actions #49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)。
+完整数据见 [`docs/architecture-report.md`](docs/architecture-report.md) §9 与 [`screenshots/qa-report.json`](screenshots/qa-report.json)。`qa-report.json` 记录的是**已上线站点**的回归结果；最新工作流运行记录见 [Actions #49527244661](https://github.com/Mabbs/linux-atlas/actions/runs/49527244661)。
 
 ## 截图索引
 

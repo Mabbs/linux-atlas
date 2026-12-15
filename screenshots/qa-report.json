@@ -1,13 +1,13 @@
 {
   "base": "https://mabbs.github.io/linux-atlas/",
-  "tested_at": "2026-12-15T10:23:13+00:00",
+  "tested_at": "2026-12-15T11:16:16+00:00",
   "desktop": {
     "overview": {
       "title": "MAYX//LINUX — 把一台 Linux，摆上桌面。",
       "dock": 11,
       "pins": 10,
       "ready": true,
-      "firstFrameMs": 5913,
+      "firstFrameMs": 6871,
       "liveHref": "https://mabbs.github.io/linux/",
       "liveTarget": "_blank",
       "links": [
