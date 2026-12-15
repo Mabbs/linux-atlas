@@ -213,6 +213,28 @@ export function addGlow(parent, color, pos, size, opacity = 0.6, stops = null) {
   return s;
 }
 
+/* Fixed-orientation additive glow quad. Unlike a billboard Sprite, this stays
+ * parallel to the surface it decorates; orbiting the camera can never make its
+ * plane cut through the mesh and draw a hard depth-test seam. */
+export function glowPlane(color, w, h, opacity = 0.35, stops = null) {
+  const tex = glowTexture('#fff', '#fff0', 256, stops);
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    color,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+    fog: false,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.renderOrder = 2;
+  m.castShadow = false;
+  m.receiveShadow = false;
+  return m;
+}
+
 /* A horizontal additive light pool laid on the desk (fake bounced light). */
 export function lightPool(color, w, d, opacity = 0.35) {
   const tex = glowTexture('#fff', '#fff0', 256);

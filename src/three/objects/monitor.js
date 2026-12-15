@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RBox, cyl, sphere, group, labelPlane, addGlow, lightPool, glowTexture, canvasTexture, textCanvas } from '../utils.js';
+import { RBox, cyl, sphere, group, labelPlane, lightPool, glowTexture, glowPlane, canvasTexture, textCanvas } from '../utils.js';
 import { createTerminalScreen } from '../screen.js';
 
 /* The centrepiece: a frameless studio display, slightly tilted back. */
@@ -137,7 +137,9 @@ export function buildMonitor(parent) {
   const camLens = sphere(0.013, new THREE.MeshBasicMaterial({ color: 0x0a1a2b, toneMapped: false }), { castShadow: false });
   camLens.position.set(0, 0.803, 0.076);
   head.add(camLens);
-  const camGlint = addGlow(head, 0x65bfff, [0.003, 0.806, 0.083], 0.055, 0.6);
+  const camGlint = glowPlane(0x65bfff, 0.075, 0.075, 0.6);
+  camGlint.position.set(0.003, 0.806, 0.084);
+  head.add(camGlint);
 
   // chin wordmark + LED
   const logo = labelPlane((ctx, w, h) => {
@@ -160,7 +162,9 @@ export function buildMonitor(parent) {
   const led = sphere(0.012, ledMat, { castShadow: false });
   led.position.set(1.05, -0.793, 0.073);
   head.add(led);
-  addGlow(head, 0x7dffe2, [1.05, -0.793, 0.08], 0.13, 0.7);
+  const ledGlow = glowPlane(0x7dffe2, 0.18, 0.18, 0.66);
+  ledGlow.position.set(1.05, -0.793, 0.085);
+  head.add(ledGlow);
 
   // temperature info dot on the left of the chin (subtle)
   const chinLeft = labelPlane((ctx, w, h) => {
@@ -175,8 +179,20 @@ export function buildMonitor(parent) {
   head.add(chinLeft);
 
   /* ---------------- glow + light spill ---------------- */
-  // a soft cyan-teal bloom that hugs the screen and makes it feel like the room's key light
-  addGlow(head, 0x45e7cd, [0, 0, -0.18], 3.6, 0.07);
+  // A soft cyan-teal bloom behind the display. This used to be a 3.6-unit
+  // billboard Sprite: as soon as the camera orbited, the billboard tilted
+  // through the screen/casing and its depth-tested intersection drew a hard
+  // diagonal band across the terminal. A fixed plane parallel to the screen
+  // gives the same back-halo and can never cut the model.
+  const monitorHalo = glowPlane(0x45e7cd, 4.3, 3.5, 0.16, [
+    [0, 'rgba(220,255,246,0.95)'],
+    [0.36, 'rgba(140,250,232,0.46)'],
+    [0.72, 'rgba(70,225,200,0.12)'],
+    [1, 'rgba(40,180,170,0)'],
+  ]);
+  monitorHalo.position.set(0, 0, -0.16);
+  monitorHalo.renderOrder = 0;
+  head.add(monitorHalo);
   const spill = lightPool(0x55ead0, 3.2, 1.9, 0.095);
   spill.position.set(0, 0.009, 0.47);
   g.add(spill);

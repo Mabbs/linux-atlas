@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   RBox, box, cyl, sphere, torus, group, tube, makeCanvas, canvasTexture, textCanvas,
-  labelPlane, canvasPlane, roundRect, addGlow, lightPool, glowTexture, mulberry32,
+  labelPlane, canvasPlane, roundRect, glowPlane, lightPool, glowTexture, mulberry32,
 } from '../utils.js';
 
 /*
@@ -239,7 +239,16 @@ export function buildTower(parent) {
     const hubCap = sphere(0.026, new THREE.MeshBasicMaterial({ color: 0xffb45e, toneMapped: false }), { castShadow: false, widthSeg: 16, heightSeg: 12 });
     hubCap.position.set(0, 1.06, 0.068);
     side.add(hubCap);
-    const hubGlow = addGlow(side, 0xffa65c, [0, 1.06, 0.085], 0.34, 0.36);
+    // coplanar with the service panel (no billboard → no depth seam while orbiting)
+    const hubGlow = glowPlane(0xffa65c, 0.66, 0.66, 0.42, [
+      [0, 'rgba(255,240,214,1)'],
+      [0.32, 'rgba(255,190,124,0.55)'],
+      [0.7, 'rgba(255,160,86,0.15)'],
+      [1, 'rgba(255,140,70,0)'],
+    ]);
+    hubGlow.position.set(0, 1.06, 0.018);
+    hubGlow.renderOrder = 1;
+    side.add(hubGlow);
 
     // brass fasteners at the four corners
     for (const ax of [-0.415, 0.415]) {
@@ -433,7 +442,18 @@ export function buildTower(parent) {
     arc.rotation.z = i * (Math.PI / 2) + 0.16;
     halo.add(arc);
   }
-  addGlow(chipGroup, 0xffa654, [0, 0, 0.12], 0.95, 0.22);
+  // Warm backlight for the core label. A fixed quad on the chip plane replaces
+  // the old 0.95-unit billboard: the glow now stays behind the lettering from
+  // every angle and never clips through the silicon / socket.
+  const chipAura = glowPlane(0xffa654, 0.7, 0.6, 0.34, [
+    [0, 'rgba(255,238,205,1)'],
+    [0.34, 'rgba(255,186,110,0.55)'],
+    [0.72, 'rgba(255,155,76,0.14)'],
+    [1, 'rgba(255,140,60,0)'],
+  ]);
+  chipAura.position.set(0, 0, 0.064);
+  chipAura.renderOrder = 1;
+  chipGroup.add(chipAura);
 
   // tiny SMD components around the socket on the PCB
   const smdMat = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, metalness: 0.4, roughness: 0.4 });
@@ -516,7 +536,9 @@ export function buildTower(parent) {
     const led = sphere(0.011, ledMat, { castShadow: false });
     led.position.set(m.x, modY + 0.062, modZ + 0.029);
     g.add(led);
-    const glow = addGlow(g, m.color, [m.x, modY + 0.062, modZ + 0.036], 0.13, 0.75);
+    const glow = glowPlane(m.color, 0.165, 0.165, 0.72);
+    glow.position.set(m.x, modY + 0.062, modZ + 0.04);
+    g.add(glow);
     ledMats.push({ mat: ledMat, glow, color: new THREE.Color(m.color), phase: Math.random() * 6 });
 
     // label plane beneath module
@@ -642,7 +664,9 @@ export function buildTower(parent) {
   const pwrDot = sphere(0.018, new THREE.MeshBasicMaterial({ color: 0xffb45e, toneMapped: false }), { castShadow: false });
   pwrDot.position.set(0.43, bottomY + 0.145, D / 2 + 0.012);
   g.add(pwrDot);
-  const pwrGlow = addGlow(g, 0xffa95a, [0.43, bottomY + 0.145, D / 2 + 0.05], 0.26, 0.65);
+  const pwrGlow = glowPlane(0xffa95a, 0.32, 0.32, 0.65);
+  pwrGlow.position.set(0.43, bottomY + 0.145, D / 2 + 0.03);
+  g.add(pwrGlow);
 
   /* ---------------- amber light spilling on desk ---------------- */
   const spill = lightPool(0xff9e5c, 2.5, 1.5, 0.075);

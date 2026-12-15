@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   RBox, box, cyl, sphere, torus, group, makeCanvas, canvasTexture, textCanvas,
-  labelPlane, roundRect, addGlow, lightPool, glowTexture, mulberry32,
+  labelPlane, roundRect, glowPlane, lightPool, glowTexture, mulberry32,
 } from '../utils.js';
 
 /*
@@ -145,14 +145,23 @@ export function buildStatusPod(parent) {
   const led = sphere(0.011, ledMat, { castShadow: false, widthSeg: 14, heightSeg: 10 });
   led.position.set(0.37, -0.243, 0.0715);
   head.add(led);
-  const ledGlow = addGlow(head, 0x7df5d4, [0.37, -0.243, 0.08], 0.125, 0.52);
+  // LED glints and the pod halo are fixed quads on the dashboard plane (the
+  // old billboards could cut across the tilted screen while orbiting).
+  const ledGlow = glowPlane(0x7df5d4, 0.165, 0.165, 0.5);
+  ledGlow.position.set(0.37, -0.243, 0.084);
+  head.add(ledGlow);
   const led2 = sphere(0.009, cyanMat, { castShadow: false, widthSeg: 14, heightSeg: 10 });
   led2.position.set(0.325, -0.243, 0.0715);
   head.add(led2);
-  addGlow(head, 0x7ce9ff, [0.325, -0.243, 0.08], 0.1, 0.42);
+  const led2Glow = glowPlane(0x7ce9ff, 0.13, 0.13, 0.42);
+  led2Glow.position.set(0.325, -0.243, 0.084);
+  head.add(led2Glow);
 
   // halo around pod
-  addGlow(head, 0x57d8e8, [0, 0.02, -0.1], 1.5, 0.16);
+  const podHalo = glowPlane(0x57d8e8, 1.8, 1.62, 0.16);
+  podHalo.position.set(0, 0.02, -0.1);
+  podHalo.renderOrder = 1;
+  head.add(podHalo);
   const spill = lightPool(0x62dfe8, 1.25, 0.86, 0.06);
   spill.position.set(0.02, 0.012, 0.35);
   g.add(spill);

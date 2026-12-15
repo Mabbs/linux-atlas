@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   RBox, box, cyl, sphere, torus, group, makeCanvas, canvasTexture, textCanvas,
-  labelPlane, roundRect, addGlow, lightPool, mulberry32, glowTexture,
+  labelPlane, roundRect, glowPlane, lightPool, mulberry32, glowTexture,
 } from '../utils.js';
 
 /*
@@ -186,19 +186,26 @@ export function buildPortal(parent, env) {
     wisps.push({ sp, phase: rnd(), speed: 0.2 + rnd() * 0.22, dir: rnd() > 0.5 ? 1 : -1, base: 0.045 + rnd() * 0.04 });
   }
 
-  // bloom/haze behind the gate
-  const halo = addGlow(head, 0x9a72ff, [0, 0, -0.06], 1.65, 0.32, [
+  // Bloom/haze behind and in front of the gate. These are fixed quads parallel
+  // to the vortex plane rather than billboards: orbiting no longer tilts a
+  // camera-facing glow disc through the brass ring / vortex and cuts a seam.
+  const halo = glowPlane(0x9a72ff, 1.7, 1.7, 0.34, [
     [0, 'rgba(190,160,255,0.7)'],
     [0.35, 'rgba(150,110,255,0.28)'],
     [0.68, 'rgba(255,100,180,0.1)'],
     [1, 'rgba(0,0,0,0)'],
   ]);
-  // local glow in front
-  const frontGlow = addGlow(g, 0xa37aff, [0.0, 0.49, 0.22], 1.25, 0.2, [
+  halo.position.set(0, 0, -0.045);
+  halo.renderOrder = 1;
+  head.add(halo);
+  const frontGlow = glowPlane(0xa37aff, 1.3, 1.3, 0.2, [
     [0, 'rgba(210,180,255,0.75)'],
     [0.4, 'rgba(160,115,255,0.25)'],
     [1, 'rgba(0,0,0,0)'],
   ]);
+  frontGlow.position.set(0.0, 0.49, 0.22);
+  frontGlow.renderOrder = 3;
+  g.add(frontGlow);
 
   const spill = lightPool(0x9a75ff, 1.25, 0.9, 0.065);
   spill.position.set(0.02, 0.012, 0.27);

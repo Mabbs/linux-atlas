@@ -355,7 +355,7 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 **「MAYX//LINUX · 桌面架构观测站」**：把一台 Linux 摆进深夜书房的书桌。不是仪表盘式文档，而是一个可环绕、可点击、有镜头语言的 three.js 场景；每一件物品都是一个架构入口。
 
 - 技术：Vite 7 + three.js r180（`three@^0.180.0`）；自定义 WebGL 场景、`EffectComposer` + `UnrealBloomPass` + `OutputPass`、ACES tone mapping、PCFSoft 阴影（首帧烘焙）、动态 CanvasTexture、ShaderMaterial（光环、漩涡传送门、视空间柔边光柱）、粒子 Sprite、OrbitControls 带角度/距离限制。
-- 渲染与性能：基础 DPR 上限 1.5；`?quality=high` 可锁定全画质（截图与 QA 即用此模式）。默认 auto 模式会识别弱 GPU（本机为 Intel KBL 核显）从 0.62× 内部渲染分辨率起步，并在启动 3 秒后按 1.5 秒窗口监测实际帧率，自动降到 0.5× 内部渲染（UI/文字仍为原生分辨率），同时触发 `body.is-lowfx` 去掉颗粒混合与毛玻璃等最贵的合成效果；帧率回升时也会缓慢回升。**实测（1440×900，headless Chrome + Metal，Intel KBL 核显，机器负载会带来波动）**：全画质约 7–13 fps；auto 模式稳定后约 13–29 fps；首帧约 3–10 s（无头环境冷启动波动，含 shader 编译与首帧阴影烘焙）。在有独立显卡或 Apple Silicon 的设备上预期明显更快，但本环境未测试。
+- 渲染与性能：基础 DPR 上限 1.5；`?quality=high` 可锁定全画质（截图与 QA 即用此模式）。默认 auto 模式会识别弱 GPU（本机为 Intel KBL 核显）从 0.62× 内部渲染分辨率起步，并在启动 3 秒后按 1.5 秒窗口监测实际帧率，自动降到 0.5× 内部渲染（UI/文字仍为原生分辨率），同时触发 `body.is-lowfx` 去掉 backdrop-filter 等最贵的合成效果（全屏颗粒层已整体移除）；帧率回升时也会缓慢回升。**实测（1440×900，headless Chrome + Metal，Intel KBL 核显，机器负载会带来波动）**：移除颗粒层与多数 billboard 光晕后，全画质约 10–11 fps；auto 模式稳定后总览约 40 fps、旋转后约 28 fps（0.5× 内部渲染）；首帧约 3–10 s（无头环境冷启动波动，含 shader 编译与首帧阴影烘焙）。在有独立显卡或 Apple Silicon 的设备上预期明显更快，但本环境未测试。
 - 版式：深色虚空 + 巨型渐变光环；左侧衬线斜体标题与宋体混排；HUD 顶栏、底部胶囊 dock、10 个带编号的 3D 锚点、右侧磨砂详情面板（桌面）/底部抽屉（≤900 px）；`架构图谱` 是六章长篇图文报告（约 8,700 px 桌面滚动 / 18,700 px 移动端），把全量分析做成可读的叙事。
 - **导览构图 ↔ 自由视角**：默认总览是为 hero 文案专门构图的；一旦拖拽/滚轮使相机方位偏离 >0.085 rad（约 4.9°）、俯仰偏离 >0.07 rad 或距离变化 >16%，`main.js` 的 `updateExploring()` 进入 `body.is-exploring`：左侧 hero 淡出并解除指针事件、左侧暗角减弱、左上出现「自由视角 · 拖动旋转 · 滚轮缩放 · 点底部全景回到导览」胶囊；点「全景」飞回、或手动把镜头拖回导览构图后 hero 淡入。`自己逛逛` 是预先设计的小幅推镜（Δaz≈0.036 rad），因此保留文案。这样旋转时不再出现标题压在光束/物件上、亮色物件从字缝里透出来的观感。
 - 状态：单页无后端；hash 路由 `#terminal`…`#entropy` 可直接深链到某个机关；浏览器前进/后退可用。`Esc` 先关图谱再关面板；`←/→` 切换上一站/下一站。
@@ -368,6 +368,32 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 | 挂载盘线头像断了 | 挂载盘左移（2.04,.43 → 1.92,.47），压线套外新增模压 USB-C 接头；重新走线（11 个控制点）让线从接头出发、绕行后进入机箱下前板的实体插座——塔端有插头壳体、黄铜压环、薄荷指示灯，管身穿过插座继续伸入机箱内部（不会悬空收尾）。机箱同步增加薄荷 hostfs 插座与紫色 VLESS 插座，紫色 VLESS 线也改为真实插进插座并收进机箱；两个插头位于铭牌下方，不遮字标 | `hostfs.js`、`flows.js`、`tower.js`；`screenshots/06-hostfs.png`（近景清晰可见驱动端接头 → 线 → 机箱端插头）、`25-free-orbit.png` |
 | 旋转到侧面时整块机箱是黑板、缺少细节 | 左右两侧新增 588×900 程序化拉丝检修面板：`WASM Rig 01` 大标（按 `measureText` 动态排版，三段不重叠）、`LINUX 7.1.5 · WASM32 · SMP`、散热鼓图案 + 3D 黄铜环/机加工轮毂/暖光芯、`virtio,wasm · PACKED VQ + IRQ`、设备标签、四角螺丝与槽纹 | `tower.js`；`screenshots/25-free-orbit.png`、`03-kernel.png`、`09-status.png` |
 | 其他细节 | 天线端光晕 .32→.25 并降低脉动透明度；状态屏两颗 LED 光晕与不透明度收小；咖啡蒸汽 26 个大团 → 20 个更小/更淡的细缕，去掉低角度的灰雾柱；暗角在探索态减弱；低画质模式同样关闭「自由视角」提示的毛玻璃 | `gateway.js`、`statuspod.js`、`mug.js`、`main.js`、`style.css` |
+
+#### 第三轮修整：组件上的「噪点光晕」与旋转交界线（根因）
+
+第二轮把"旋转时穿模"主要归因到台灯光柱，但反馈指出问题不在台灯，而是**每个组件上那层带噪点的光，旋转时在与模型交界处出线**，vmlinux 芯片与屏幕最明显。通过逐层隐藏/隔离诊断（`sprites`、additive meshes、beam、bloom、氛围层分别关闭后对比斜视角截图），确认根因有两部分：
+
+1. **全屏胶片颗粒层 `.atm-grain`**：`index.html` 中的覆盖层使用 `feTurbulence fractalNoise` SVG 平铺 + `mix-blend-mode: overlay`，不透明度 .09，并以 `steps(3)` 每 1.2 s 抖动。它叠在所有发光/受光表面之上，越亮的区域越显噪点；0.5× auto 模式下更明显。显示器与 vmlinux 芯片上的"一堆噪点"主要就是它 + 大光晕叠色。
+2. **相机朝向的加法 Sprite 光晕（billboard）切过模型**：原 `addGlow()` 使用 `THREE.Sprite`。显示器屏后有一个 3.6 单位的大光晕（`monitor.js`），vmlinux 芯片前有一个 0.95 的光晕（`tower.js`），另有侧板散热鼓、传送门前后双光环、状态屏光环、模块/电源 LED 等。俯视/正视时它们只是柔光，但一旋转，Sprite 始终转向相机，其平面便与屏幕/芯片/面板平面相交；被深度测试挡住的部分与仍可见的部分之间出现一条硬边分界（实测在斜视角下显示器屏幕出现整条对角亮带；芯片光晕漂在 `vmlinux` 字上并在斜角处切过 IHS/插座）。这就是"和模型交界的地方出现交界线"。
+
+**修复**：
+
+- 从 `index.html` 移除 `.atm-grain`，并删除 `style.css` 中 `.atm-grain` 规则、`grainShift` 关键帧与 lowfx/移动端例外；全站不再有颗粒叠加。
+- 在 `src/three/utils.js` 新增 `glowPlane(color, w, h, opacity, stops)`：朝向固定、与所装饰表面共面的加法渐变四边形（`PlaneGeometry` + `MeshBasicMaterial`、`AdditiveBlending`、`depthWrite:false`、`toneMapped:false`）。它始终与表面平行，不会因相机旋转而切过模型。
+
+| 位置 | 旧实现（billboard） | 新实现（共面/固定平面） |
+|---|---|---|
+| 显示器整屏光晕 | `addGlow(head, 0x45e7cd, [0,0,-.18], 3.6, .07)` | `monitorHalo = glowPlane(0x45e7cd, 4.3, 3.5, .16, …)`，放在屏体后 z=-.16 的固定平面；只从机身边缘外溢，不再横穿屏幕 |
+| 显示器摄像头/状态灯 | `addGlow` 小 Sprite | `glowPlane` 小平面贴屏面（z≈.084/.085） |
+| vmlinux 芯片暖光 | `addGlow(chipGroup, 0xffa654, [0,0,.12], .95, .22)` | `chipAura = glowPlane(0xffa654, .7, .6, .34, …)` 放在 z=.064（标签 z=.079 之后）的芯片平面内，作为字标背光；不再盖住标签或在斜角被切 |
+| 机箱侧板散热鼓 | `addGlow(side, 0xffa65c, …, .34, .36)` | 与拉丝面板共面的 `hubGlow`（z=.018） |
+| 四路模块 LED / 电源灯 | 5 个 `addGlow` | 5 个贴前板的 `glowPlane`（.165/.32 尺寸），透明度动画保留 |
+| 传送门 | 屏后 1.65、屏前 1.25 两个 `addGlow` | 与漩涡面平行的 `halo`（z=-.045）与 `frontGlow`（z=.22），`halo/frontGlow.material.opacity` 的动态仍保留 |
+| 状态仪表 | 光环 1.5 与两颗 LED `addGlow` | 与屏面平行的 `podHalo`、`ledGlow`、`led2Glow` 固定平面 |
+
+仍保留的 Sprite 只有：自由飘动的数据流粒子、咖啡蒸汽、传送门漩涡微尘，以及台灯、路由器/对讲机天线尖与极小 LED 的加法亮点——它们不贴在大面积模型表面，不产生本次所说的交界线。台灯/桌面的第一轮调光、自由视角 hero 让位、侧板、线缆等改动全部保留。
+
+**验证**：`terminal` 与 `kernel` 打开后拖拽到左/右斜视角截图（`screenshots/26-terminal-oblique.png`、`27-kernel-oblique.png`）：显示器屏幕无对角亮带/硬边，vmlinux 元件与标签上无噪点层、无光晕切线，`vmlinux .wasm / LINUX 7.1.5 / WASM32` 标签比修复前明显清晰。`25-free-orbit.png`、`01-overview-1440x900.png` 也在无颗粒状态下重拍。默认 auto 模式同样复测，屏幕亮带消失，性能还因去掉颗粒合成与若干大 Sprite 而上升。
 
 ### 8.2 十件物品 ↔ 十层真相
 
@@ -413,7 +439,7 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 
 - **原仓库**：`mabbs-linux/` 为干净克隆，未修改；`HEAD 37325d9`；tracked 53 文件 6,622,918 B。
 - **initramfs**：独立 Python 解包得到 36 条真实条目 + trailer、大小/权限/SHA 清单；Node 22 与真实浏览器中启动原版 initramfs，验证 `uname`、`httpd`、`status.cgi`。
-- **网站**：Vite 7 构建成功（第二轮修整后：JS 790.90 kB / gzip 223.22 kB；CSS 78.00 kB / gzip 18.39 kB；字体约 213 kB）；`dist/` 仅约 **1.1 MB**，不含任何原版运行时或 `live` 副本。
+- **网站**：Vite 7 构建成功（第三轮修整后：JS 792.04 kB / gzip 223.50 kB；CSS 77.35 kB / gzip 18.07 kB；字体约 213 kB）；`dist/` 仅约 **1.1 MB**，不含任何原版运行时或 `live` 副本。
 - **GitHub Pages 部署**：`.github/workflows/deploy.yml` 在 push `main` 后执行 `npm ci → npm run build → upload-pages-artifact → deploy-pages`；发布前校验 `dist/index.html`、无 `dist/live`/原版运行时（`vmlinux`、`initramfs`、`busybox`）、构建产物包含上游真实启动外链。2026-12-15 首次上线 run [Actions #49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)、文档验证 run [#49518440417](https://github.com/Mabbs/linux-atlas/actions/runs/49518440417)、**第二轮视觉修整 run [#49527244661](https://github.com/Mabbs/linux-atlas/actions/runs/49527244661)** 的 Build static atlas 与 Deploy to GitHub Pages 两个 job 均 success；上线地址 <https://mabbs.github.io/linux-atlas/> 返回 HTTP 200，最新资源为 `assets/index-CpTsJ5KH.js` / `assets/index-BfrCYnqL.css`；`/linux-atlas/live/`、`/linux-atlas/vmlinux.wasm`、`/linux-atlas/initramfs.cpio`、`/linux-atlas/vendor/linux/vmlinux.wasm` 均返回 **404**，证明上游运行时没有进入 Pages 产物。
 - **上线后全量回归**：针对 `https://mabbs.github.io/linux-atlas/` 重新运行整套 headless Chrome QA（桌面十站 + 演示终端 `list 1` + VLESS/hostfs 开关 + 图谱 25 行/10 卡/6 数据流卡 + 图谱→P2P + `Esc` 回总览；移动端 390×844 触摸「下一站」02→03 与关闭；上游真实终端 `ready`、`isolated=true`、0 errors）：全部通过。针对最新构建的线上回归记录为 `screenshots/qa-report.json`（`tested_at = 2026-12-15T11:16:16+00:00`，`base = https://mabbs.github.io/linux-atlas/`）；另在线上实测自由视角：拖拽后 `is-exploring` 为 true、hero 透明度 0、提示透明度 1，点「全景」后恢复；0 console/page error。上线实拍见 `screenshots/24-pages-deployed.png`（已更新为修整后的页面）。
 - **桌面（1440×900，Chrome + Metal，`?quality=high` 锁定全画质）**：总览、10 个机关面板全部打开无控制台错误；面板宽度/滚动正常（`scrollHeight` 1031–1261 px，`clientHeight` 526–547 px）；终端 `list 1` / `show 5` / `ls /bin` 输出命中预期；hostfs 解绑/挂载状态同步；VLESS 开关切换 `env.state.vlessMode` 与状态文案；熵滴新增；架构图谱 6 个导航、25 行 initramfs 表、10 张机关卡、6 张数据流卡；从图谱卡片跳转到 P2P 面板成功；`Esc` 回到总览、hash 清除、pins 恢复。
@@ -422,7 +448,8 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 - **移动端（390×844，DPR 2，触摸）**：总览无横向溢出（`scrollWidth=390`）；底部 dock 可横滑；点击「内核」→ 触摸「下一站」正确到 03 网关（修复了一次隐藏 dock 挡住面板按钮的 bug）→ 关闭回总览；图谱 `scrollWidth=390`，时间线不再强制撑宽；无控制台错误。
 - **真实启动外链**：站点顶栏与图谱页脚均为 `https://mabbs.github.io/linux/`（`target=_blank`，不内嵌、不代理）；headless Chrome 实测线上终端 `ready` 且显示完整帮助，截图见 [`screenshots/23-live-online.png`](../screenshots/23-live-online.png)。分析阶段曾在工作区临时副本上验证原版启动与 coi 自刷新（一次 `Failed to fetch` 后 ready）；该副本已从本站仓库/构建产物中移除，`public/live` 不再存在。
 - **第二轮视觉修整回归（本地生产构建）**：多角度拖拽截图（左中、右中、左低、右低、俯视、左近、右近）确认光柱柔边、无硬边切模；`is-exploring` 在拖拽后为 true、`heroOpacity=0`、`hintOpacity=1`，点「全景」后恢复 false / 1 / 0，`自己逛逛` 不隐藏 hero，自由视角下点 pin 可打开博客面板、`Esc` 后 hero 回归。挂载盘近景确认驱动端 USB-C 接头、薄荷线、机箱端插头与插座连续；十站面板、终端 `list 1`、hostfs/VLESS 开关、图谱→P2P、移动端 390×844 全部再次通过，**0 console/page error**。`screenshots/25-free-orbit.png`、`06-hostfs.png` 已更新。
-- **产物**：最终截图 25 张（桌面/机关 18、自由视角 1、上线实拍 1、移动 4、上游线上终端 1）+ `qa-report.json` 在 [`screenshots/`](../screenshots/)；测量来自硬件加速 Chrome（`--use-angle=metal`）的无头环境（本机 Intel KBL 核显），首帧与帧率受冷启动/机器负载影响会波动，不代表前台真机或其它 GPU 的上限。复现 QA 时在 URL 后加 `?quality=high` 即可得到与截图一致的全画质；不加参数为默认自适应模式。
+- **第三轮修整回归（组件噪点光晕/交界线，本地生产构建）**：DOM 中已无 `.atm-grain`；`addGlow` 不再出现在 monitor/tower/portal/statuspod，改由 `glowPlane` 承担。对 `terminal`、`kernel` 做斜视角实拍（`26-terminal-oblique.png`、`27-kernel-oblique.png`）：屏幕无对角亮带/硬边，vmlinux 标签无光晕遮挡与交界线。默认 auto 0.5× 模式重测：屏幕与芯片的噪点层消失；auto 总览约 40 fps / 旋转约 28 fps，全画质约 10–11 fps。十站面板、终端 `list 1`、hostfs/VLESS 开关、图谱→P2P、移动端 390×844 再次全部通过，**0 console/page error**。
+- **产物**：最终截图 27 张（桌面/机关 18、斜视角检查 2、自由视角 1、上线实拍 1、移动 4、上游线上终端 1）+ `qa-report.json` 在 [`screenshots/`](../screenshots/)；测量来自硬件加速 Chrome（`--use-angle=metal`）的无头环境（本机 Intel KBL 核显），首帧与帧率受冷启动/机器负载影响会波动，不代表前台真机或其它 GPU 的上限。复现 QA 时在 URL 后加 `?quality=high` 即可得到与截图一致的全画质；不加参数为默认自适应模式。
 
 ### 已知限制
 
