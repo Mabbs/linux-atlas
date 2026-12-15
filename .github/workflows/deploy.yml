@@ -1,0 +1,71 @@
+name: Deploy atlas to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one Pages deployment at a time; let an in-progress deploy finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build static atlas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (Vite → dist/)
+        run: npm run build
+
+      - name: Verify build output (no bundled live copy, no oversized runtime)
+        run: |
+          test -f dist/index.html
+          if [ -d dist/live ]; then
+            echo 'ERROR: dist/live must not exist'; exit 1
+          fi
+          if find dist \( -iname '*vmlinux*' -o -iname '*initramfs*' -o -iname '*busybox*' \) -print -quit | grep -q .; then
+            echo 'ERROR: original live runtime must not be shipped in the atlas artifact'; exit 1
+          fi
+          if ! grep -Rqs 'https://mabbs.github.io/linux/' dist/index.html dist/assets; then
+            echo 'ERROR: live entry should link to the upstream online terminal'; exit 1
+          fi
+          echo 'dist contents:'; find dist -maxdepth 2 -type f | sort
+          du -sh dist
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

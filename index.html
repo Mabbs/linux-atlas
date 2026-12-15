@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MAYX//LINUX — 把一台 Linux，摆上桌面。</title>
+  <meta name="description" content="MAYX//LINUX 桌面观测站：用 three.js 把 Mayx's Blog Terminal 的真实架构摆上一张深夜书桌。10 件可交互的桌面机关，从 4.3 MB 的 WASM Linux 内核到用 fetch() 模拟的互联网。" />
+  <meta name="theme-color" content="#05070d" />
+  <meta property="og:title" content="MAYX//LINUX — 把一台 Linux，摆上桌面。" />
+  <meta property="og:description" content="一台真正跑在浏览器里的 Linux 全栈工作站，以及一张可以拆解的深夜书桌。" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23080b12'/%3E%3Crect x='1' y='1' width='62' height='62' rx='14' fill='none' stroke='%23f4ead8' stroke-opacity='.2'/%3E%3Cpath d='M16 20l12 12-12 12M32 44h16' stroke='%237df4cf' stroke-width='5.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='18' r='3.4' fill='%23ff8f6e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#hero">跳到页面内容</a>
+
+  <!-- 3D stage -->
+  <canvas id="stage" aria-label="3D 深夜书桌：一张摆有显示器、WASM 内核机箱、网关路由器、博客手账、离线硬盘、对讲机、紫色隧道传送门、状态仪表、台灯与咖啡杯的书桌"></canvas>
+
+  <!-- cinematic overlays -->
+  <div class="atmosphere" aria-hidden="true">
+    <div class="atm-top"></div>
+    <div class="atm-left"></div>
+    <div class="atm-bottom"></div>
+    <div class="atm-right"></div>
+    <div class="atm-vignette"></div>
+    <div class="atm-grain"></div>
+  </div>
+
+  <!-- Loading veil -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-orbit" aria-hidden="true"><i></i><i></i><span></span></div>
+      <div class="loader-brand">MAYX<span>//</span>LINUX</div>
+      <div class="loader-sub">正在点亮这间深夜书房</div>
+      <div class="loader-log" id="loader-log">
+        <span>&gt; checking crossOriginIsolated <b>true</b></span>
+        <span>&gt; spawning WASM rig ... <b>32 pages</b></span>
+        <span>&gt; warming vacuum tubes <b>...</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#overview" id="brand" aria-label="MAYX//LINUX 桌面观测站 · 回到全景">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="11" fill="#0a0f17" stroke="rgba(244,234,214,.22)" stroke-width="1"/>
+        <path d="M10 13l7 7-7 7" stroke="#7df4cf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M21 28h9" stroke="#ffbf7a" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="29" cy="12" r="2.2" fill="#ff8f6e"/>
+      </svg>
+      <span class="brand-copy">
+        <span class="brand-name">MAYX<span class="brand-slash">//</span>LINUX</span>
+        <span class="brand-sub">桌面架构观测站 · DESKTOP OBSERVATORY</span>
+      </span>
+    </a>
+    <div class="top-center" aria-hidden="true">
+      <span class="live-dot"></span><span>SYSTEM ONLINE</span><span class="tc-sep">/</span><span id="top-clock">--:--:--</span>
+    </div>
+    <nav class="topnav" aria-label="主导航">
+      <button type="button" class="nav-btn" id="open-atlas"><span>架构图谱</span><em>ATLAS</em></button>
+      <a class="nav-btn" href="https://mabbs.github.io/linux/" target="_blank" rel="noopener"><span>真实启动</span><em>LIVE VM <i>↗</i></em></a>
+      <a class="nav-btn nav-github" href="https://github.com/Mabbs/linux" target="_blank" rel="noopener" aria-label="GitHub · Mabbs/linux"><span class="gh-star">✦</span><span>Mabbs/linux</span><em>GITHUB <i>↗</i></em></a>
+    </nav>
+  </header>
+
+  <!-- HERO copy -->
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <div class="hero-eyebrow reveal">
+      <span class="eyebrow-line"></span>
+      <span>INTERACTIVE ARCHITECTURE ATLAS</span>
+      <span class="eyebrow-dot">·</span>
+      <span class="eyebrow-cn">深夜书房里的全栈拆解</span>
+      <span class="eyebrow-num">NO. 001</span>
+    </div>
+    <h1 id="hero-title" class="hero-title reveal reveal-2">
+      <span class="h1-line">把一台 <em class="h1-serif">Linux</em>，</span>
+      <span class="h1-line">摆上桌面<span class="h1-dot">。</span></span>
+    </h1>
+    <p class="hero-lead reveal reveal-3">
+      这不是一台普通的电脑：显示器里住着真正的 Linux 内核，咖啡杯里冒着熵，路由器用浏览器的 <code>fetch()</code> 模拟整个互联网。转动视角，逐件拆开 <strong>Mayx's Blog Terminal</strong> 的每一层。
+    </p>
+    <div class="hero-cta reveal reveal-4">
+      <button type="button" class="btn btn-primary" id="btn-tour">
+        <span class="btn-kicker">GUIDED TOUR</span>
+        <span class="btn-label">开始桌面导览</span>
+        <span class="btn-arrow">→</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-explore">
+        <span class="ghost-ico">✦</span><span>自己逛逛</span>
+      </button>
+    </div>
+    <div class="hero-stats reveal reveal-5">
+      <div class="stat"><strong>4.32<small>MB</small></strong><span>WASM 内核</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat"><strong>25</strong><span>initramfs 文件</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat"><strong>10</strong><span>可拆解机关</span></div>
+      <div class="stat-sep"></div>
+      <div class="stat"><strong>65</strong><span>次提交 · 1 张桌子</span></div>
+    </div>
+  </section>
+
+  <!-- 3D-anchored pins -->
+  <div class="pins" id="pins" aria-label="桌面机关标注"></div>
+
+  <!-- Inspection panel -->
+  <aside class="panel" id="panel" aria-hidden="true" aria-label="机关详情面板">
+    <div class="panel-inner" id="panel-inner"></div>
+  </aside>
+
+  <!-- Bottom dock -->
+  <nav class="dock-wrap" aria-label="桌面机关导航">
+    <div class="dock" id="dock"></div>
+  </nav>
+
+  <!-- Stage tools -->
+  <div class="stage-tools" id="stage-tools" aria-label="舞台显示选项">
+    <button type="button" class="tool is-on" id="toggle-flows" aria-pressed="true"><span class="tool-dot"></span><span>数据流</span></button>
+    <button type="button" class="tool is-on" id="toggle-pins" aria-pressed="true"><span class="tool-dot"></span><span>标注</span></button>
+    <span class="tool-hint"><i>◈</i> 拖拽旋转 · 滚轮缩放 · 点击物件</span>
+  </div>
+
+  <!-- Back-to-overview button for small screens / panel open -->
+  <button type="button" class="back-btn" id="back-overview"><span>←</span> 全景总览</button>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Atlas overlay -->
+  <section class="atlas" id="atlas" aria-hidden="true" aria-label="架构图谱与研究报告">
+    <div class="atlas-bar">
+      <div class="atlas-bar-brand">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#0a0f17" stroke="rgba(244,234,214,.22)"/><path d="M10 13l7 7-7 7" stroke="#7df4cf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M21 28h9" stroke="#ffbf7a" stroke-width="2.8" stroke-linecap="round"/><circle cx="29" cy="12" r="2.2" fill="#ff8f6e"/></svg>
+        <span><strong>架构图谱</strong><small>THE BLUEPRINT · 全量文件与数据流</small></span>
+      </div>
+      <nav class="atlas-nav" id="atlas-nav" aria-label="图谱章节"></nav>
+      <button type="button" class="atlas-close" id="close-atlas"><span>返回桌面</span><i>✕</i></button>
+    </div>
+    <div class="atlas-scroll" id="atlas-scroll">
+      <div class="atlas-content" id="atlas-content"></div>
+      <footer class="atlas-footer">
+        <div><strong>MAYX<span>//</span>LINUX · 桌面架构观测站</strong><span>基于 <a href="https://github.com/Mabbs/linux" target="_blank" rel="noopener">Mabbs/linux</a> HEAD <code>37325d9</code> 的独立可视化再创作。上游内核与内核工件版权归其作者所有；本项目不修改原仓库。</span></div>
+        <div class="atlas-foot-links"><button type="button" class="link-btn" id="atlas-footer-close">← 回到 3D 桌面</button><a href="https://mabbs.github.io/linux/" target="_blank" rel="noopener">真实启动原版终端 ↗</a></div>
+      </footer>
+    </div>
+  </section>
+
+  <noscript><div class="noscript">这张 3D 书桌需要启用 JavaScript 与 WebGL 才能点亮。</div></noscript>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

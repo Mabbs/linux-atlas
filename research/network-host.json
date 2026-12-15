@@ -1,0 +1,589 @@
+{
+  "schema": "mabbs-linux-atlas/network-host/v1",
+  "generatedAt": "2026-12-15",
+  "analyst": "network-analyst",
+  "task": "task-3",
+  "title": "mabbs-linux 网络与宿主子系统深度研究（network-host）",
+  "markdownReport": "mabbs-linux-atlas/research/network-host.md",
+  "repository": {
+    "url": "https://github.com/Mabbs/linux",
+    "localClone": "mabbs-linux",
+    "branch": "main",
+    "head": "37325d9029c5383d6ba8df3009b1e8fee354e9ad",
+    "headDate": "2026-08-30T01:48:31+08:00",
+    "headSubject": "update",
+    "mainCommitCount": 65,
+    "allCommitCount": 81,
+    "author": "Mayx <i@mayx.eu.org>",
+    "orphanBranch": {
+      "ref": "origin/initramfs",
+      "tip": "c5411a8",
+      "commitCount": 16,
+      "firstCommit": "2e9bf85 2026-07-29 initramfs: add initramfs files",
+      "lastDate": "2026-08-15",
+      "fileCount": 25,
+      "note": "无共同祖先的孤儿分支；main 的 initramfs.cpio 内全部文本条目与该分支文件 SHA-256 相同"
+    }
+  },
+  "scope": {
+    "analyzedFiles": [
+      "fetch-network.js",
+      "vless-gateway.js",
+      "webrtc-p2p.js",
+      "hostfs.js",
+      "sw.js",
+      "coi-serviceworker.min.js",
+      "index.html",
+      "README.md",
+      "LICENSE",
+      ".nojekyll",
+      "vendor/tcpip/dist/index.js",
+      "vendor/tcpip/tcpip.wasm",
+      "vendor/tcpip-http/dist/index.js",
+      "vendor/tcpip-http/http_parser.wasm",
+      "vendor/tcpip-wire.js",
+      "vendor/forge/forge.js",
+      "vendor/linux/dist/index.js",
+      "vendor/linux/dist/virtio/net.js",
+      "vendor/linux/dist/virtio/fs.js",
+      "origin/initramfs:init",
+      "origin/initramfs:bin/jsexec",
+      "origin/initramfs:bin/mount_host",
+      "origin/initramfs:bin/umount_host",
+      "origin/initramfs:bin/connector",
+      "origin/initramfs:bin/open",
+      "origin/initramfs:bin/fetch_articles",
+      "origin/initramfs:bin/comment",
+      "initramfs.cpio"
+    ],
+    "notModified": ["mabbs-linux/** (clone untouched; git status clean)", "website source (none edited)"],
+    "onlyWrittenFiles": [
+      "mabbs-linux-atlas/research/network-host.md",
+      "mabbs-linux-atlas/research/network-host.json"
+    ]
+  },
+  "verification": {
+    "methods": [
+      "逐行阅读顶层 6 个 JS + index.html + vendor 关键实现",
+      "git show / git blame / git log -S pickaxe（main 65 commits + origin/initramfs 16 commits）",
+      "Node v22.22.2 在 /tmp 实际运行 vendored lwIP WASM 栈（双 tap、ARP、SYN/SYN-ACK/RST）",
+      "Node 实际导入 fetch-network.js / vless-gateway.js 验证纯函数与协议向量",
+      "Python 解包 gzip newc cpio，与 origin/initramfs 逐文件 SHA-256 比较"
+    ],
+    "evidenceLevels": {
+      "code": "直接读源码/提交 diff",
+      "experiment": "在 Node 中对 vendored 代码/顶层模块实际执行（探针在 /tmp，未入仓库）",
+      "inferred": "由代码路径或 Web 规范推导但未端到端运行"
+    },
+    "experimentSummary": [
+      "仅 tapA(10.0.2.2/24) 时，guest 发往 203.0.113.1:80 的 SYN 无任何响应（0 帧）",
+      "tapA+tapB(203.0.113.1/24) 且 listen({port:80}) 时，lwIP 先 ARP who-has 10.0.2.15，随后真实输出源 203.0.113.1:80 的 SYN-ACK（flags 0x12，MSS 1460）",
+      "tapA+tapB 无 listener 时，lwIP 以 203.0.113.1 为源回 RST+ACK（flags 0x14）",
+      "探针 5 完整复现 LwipNat：guest SYN → rewriteFrame DNAT 成 10.0.2.2:20000 → lwIP listener 在 10.0.2.2:20000 接受并回 SYN-ACK → rewriteFrame untranslate 后与 lwIP 直接以 203.0.113.1 为源发出的帧逐字节相同",
+      "buildUpstreamUrl 7 组输入输出符合预期（Host 端口优先、标准端口省略、IPv6 [::1]:8080）",
+      "handleDnsQuery：A→合成 203.0.113.1 TTL 60；AAAA→NOERROR 空；其他/离线→SERVFAIL；VLESS 模式 A→DoH（离线 SERVFAIL），AAAA 仍空",
+      "VLESS codec：v4 UUID 校验、三种地址类型 header、UDP 帧、响应头剥离全部符合预期",
+      "generateTlsCert 输出 PEM cert 1002 字符、RSA key 1702 字符；forge CipherSuites 恰为 4 项，forge.tls.Version={major:3,minor:3}"
+    ]
+  },
+  "oneSentence": "guest 的整条网络生活由浏览器里的一个 lwIP(fetch 网关) 扮演：Direct 模式把全互联网折叠成合成 IP 203.0.113.1 再用 fetch() 取数；VLESS 模式切到 DoH 真解析 + lwIP DNAT/splice + 每连接一条 WSS；P2P 模式用 gzip(SDP) 纸条和不可靠 DataChannel 把两台实例的 L2 交换机对插；jsexec 是 guest 通过 HTTP POST 到 10.0.2.2:20728 在宿主页面 eval 的万能遥控器；本地文件夹经 FSA→virtio-fs 直写挂载；两个 Service Worker 分别负责反向代理与 COOP/COEP 隔离。",
+  "keyFacts": [
+    {
+      "id": "F01",
+      "title": "合成 IP 203.0.113.1 + 双 tap（无需 NAT）",
+      "detail": "所有 DNS A 查询都答 203.0.113.1；guest 默认路由经 10.0.2.2，帧以太网目的 MAC 是网关，实际进入 tapA(10.0.2.2/24)；tapB 持有 203.0.113.1/24 使 lwIP 本地交付，应用层再从 HTTP Host 头还原真实域名并用浏览器 fetch() 取回。",
+      "evidence": ["fetch-network.js:301-318", "fetch-network.js:649-655", "fetch-network.js:660-689", "vendor/tcpip/dist/index.js:1431-1455", "da46f9c:fetch-network.js 头部注释"],
+      "verifiedBy": "experiment"
+    },
+    {
+      "id": "F02",
+      "title": "TLS 443 是 301 旋转门，不是加密代理",
+      "detail": "forge 在浏览器内以 RSA-2048 自签证书 + TLS 1.2 + 4 个 RSA/AES-CBC 套件终结 guest 的 HTTPS，读出 Host/path 后回 301 到 http://host/path；guest 跟到 80 端口明文代理后，forceHttps 再把上游 fetch 升级为 https://。真实上游 TLS 由浏览器完成并校验证书。",
+      "evidence": ["fetch-network.js:32-48", "fetch-network.js:511-602", "fetch-network.js:725-730", "index.html:398-406", "vendor/forge/forge.js:14796-14830", "runtime.md §8 (forge patch cross-check)"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F03",
+      "title": "jsexec = guest 的 wget POST 到 10.0.2.2:20728 → 宿主页面全局 eval",
+      "detail": "execHandler 读取 POST body 作为 JS，evalJS 用 (0,eval)(src) 在页面全局作用域执行，await thenable，返回最后一个表达式完成值（undefined/null→空串）；错误也以 HTTP 200 + 'Error: …' 文本返回。jsexec 脚本等价于历史上的 /dev/jsexec 设备，但本仓库历史中从未出现 vsock。",
+      "evidence": ["fetch-network.js:78-86", "fetch-network.js:193-200", "fetch-network.js:726", "origin/initramfs:bin/jsexec", "origin/initramfs:init"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F04",
+      "title": "VLESS+WSS 无 XOR/无自定义加密",
+      "detail": "代码只有明文 VLESS 帧编解码（版本 0x00 + 16 字节 UUID + addons len 0 + command + 大端端口 + ATYP/地址）与 NAT；机密性完全来自浏览器原生 WebSocket 的 wss:// TLS。UUID 明文位于 WSS 内，仅作服务端身份凭证。无 mux、无 XTLS/early data；地址传 ws:// 则明文（代码不强制 wss）。",
+      "evidence": ["vless-gateway.js:42-48", "vless-gateway.js:188-341", "vless-gateway.js:905-956", "grep -ni 'xor|encrypt|aes|shadow' vless-gateway.js: 零命中"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F05",
+      "title": "VLESS 模式 = DoH 真 DNS + LwipNat DNAT/splice + 每 guest 连接一条 WSS",
+      "detail": "switchToVless 设 gw._vlessMode=true，A 查询改走 RFC8484 DoH；guest 发往任意外部 IP:port 的帧在网关端口回调被 LwipNat.handleFrame 拦截，rewriteFrame 把 dst 改成 10.0.2.2:natPort(20000-60000)，注入同一 lwIP 栈；lwIP listener 接受后 splice 到 VlessTunnel（一条 WSS 一条 guest TCP）；回程 sendOut 经 untranslate 把源 10.0.2.2:natPort 改回真实目标。UDP 同理，每 (guest 源,目标) 一条 VLESS UDP 隧道。",
+      "evidence": ["vless-gateway.js:554-890", "vless-gateway.js:905-956", "fetch-network.js:341-354", "fetch-network.js:681-719"],
+      "verifiedBy": "experiment+code"
+    },
+    {
+      "id": "F06",
+      "title": "VLESS 初版手写 NAT → 终版 LwipNat（8/25 → 8/30）",
+      "detail": "10248de 的 VlessNat 手写 Ethernet/IP/TCP/UDP 状态机（1052 行文件，导入 14 个 wire 函数）；37325d9 删约 683 行，改为 LwipNat 借 lwIP DNAT+splice（974 行文件，仅导入 4 个 wire 函数），并补 switchBackToDirect。",
+      "evidence": ["git show --stat 10248de", "git show --stat 37325d9", "git show 10248de:vless-gateway.js", "vless-gateway.js:343-346"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F07",
+      "title": "P2P 信令靠人肉复制 gzip+base64 的 SDP token；无 STUN/TURN/信令服务器",
+      "detail": "showLocalSdp() 生成 offer + 随机 IP（10.0.2.3-253），makeToken=base64(gzip(JSON{sdp,role,ip}))；connector 脚本经 jsexec 调本机宿主页面函数，从输出提取 token 与 P2P_LOCAL_IP= 并 ip addr/route 配置 eth0；用户把 `connector '<token>'` 复制到另一台，answerer 立即返回 answer token，再复制回 offerer。iceServers: []。",
+      "evidence": ["webrtc-p2p.js:61-74", "webrtc-p2p.js:166-174", "webrtc-p2p.js:204-281", "origin/initramfs:bin/connector"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F08",
+      "title": "DataChannel 当网线：不可靠无序 + 网关 ARP 过滤 + 帧指纹防回环",
+      "detail": "createDataChannel('p2p',{ordered:false,maxRetransmits:0})；attachBridge 把 network.addPort 与 DC 对插：只放行广播或目的为已学习 peerMac 的单播；isGatewayArp 拦截 ARP request 且 target=10.0.2.2 的帧，防对端网关劫持默认路由；frameSig 取前 64 字节 h*31，seen Map 1 秒 TTL，防交换机↔DC 回环。",
+      "evidence": ["webrtc-p2p.js:76-143", "webrtc-p2p.js:211", "index.html:392-400", "vendor/linux/dist/virtio/net.js:31-74"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F09",
+      "title": "hostfs 终版是直写，不是缓存写回",
+      "detail": "每次 write 都 createWritable({keepExistingData:true})→seek(offset)→write→close；flush/fsync 空实现（设备契约要求）；detach 只清 root.handle/#nodes，不写盘；getState().pendingWrites 恒 0。8/7 初版才是内存可增长缓冲 + dirtyNodes + flush/fsync/release/detach 整篇写回；8/8 9d425b4 重写。",
+      "evidence": ["hostfs.js:370-399", "hostfs.js:596-612", "index.html:232-245", "git show 08c5a6f:hostfs.js", "git show --stat 9d425b4"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F10",
+      "title": "cache:true 是 virtio-fs guest 侧 1 秒元数据/名字缓存",
+      "detail": "fileSystemDevice(hostfs.fs,{tag:'hostfs',cache:true})：FUSE entry_valid/attr_valid=1s；guest 数据页缓存始终保留；无 DAX、无 writeback、无 direct I/O；hostfs 自身无缓存。",
+      "evidence": ["index.html:425", "vendor/linux/dist/virtio/fs.js:459-472, 1015-1016", "vendor/linux/dist/virtio/fs.d.ts FSDeviceOptions"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F11",
+      "title": "反向代理 = SW 传达室 + 页面用同一 lwIP 栈发 HTTP 客户端请求",
+      "detail": "sw.js 只 scope 在 <base>/http/，拦截 <base>/http/<port>/<path>；client.postMessage({type:'guest-proxy',id,request}) 给终端页；页面 proxyToGuest 用 gw._http.fetch('http://'+guestIp+':'+port+path)，10s 总超时，readBody 2s idle 后整体缓冲为 Uint8Array，加 Content-Length 回给 SW；SW new Response(body) 定长返回。页面未就绪立即 error→502；无终端页/无回音 30s→503。",
+      "evidence": ["sw.js:27-154", "fetch-network.js:404-509", "index.html:283-336", "e5d19e4", "79b7726"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F12",
+      "title": "COI SW 给响应盖 COOP/COEP/CORP 章，启用 crossOriginIsolated",
+      "detail": "coi-serviceworker.min.js（mini-coi 版）注册 scope '.'；给 status 1-399 的响应设置 COOP same-origin、COEP require-corp、CORP cross-origin；首次 active 但无 controller 时 reload；GET 非导航缓存进 cache-v1，导航清空。index 无 crossOriginIsolated 直接报错不启动。",
+      "evidence": ["coi-serviceworker.min.js:4-48", "index.html:142, 338-343", "vendor/linux/dist/wasm.js allocate_shared_memory"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F13",
+      "title": "三条出网路径并存：Direct / VLESS / P2P（+反向代理入站）",
+      "detail": "Direct 默认；VLESS 可由 guest 经 jsexec 调 window.switchToVless(wssUrl,uuid) 开、switchBackToDirect() 关；P2P 经 connector 建立 L2 到另一实例。P2P 与 Direct 并存；P2P 对端流量在 on-link 10.0.2.x 直接经桥端口，不经过网关。",
+      "evidence": ["index.html:390-411", "vless-gateway.js:905-972", "webrtc-p2p.js:204-281", "fetch-network.js:660-689"],
+      "verifiedBy": "code"
+    },
+    {
+      "id": "F14",
+      "title": "架构在 65 个提交里从 0 到 1：手写栈 → lwIP → 反代/DoH → hostfs → P2P → VLESS",
+      "detail": "7/20 初始无网络（8MB RAM blockDevice + 上游 COI）；7/22 手写 814 行 slirp 风栈；7/23 换 lwIP WASM + forge + @tcpip/http；7/24 加反向代理 SW；7/27 DoH 两版；8/7–8/8 hostfs；8/15–8/17 P2P；8/25 VLESS 初版；8/30 LwipNat 终版。全部 65 提交作者 Mayx，60 条消息为 update。",
+      "evidence": ["git log --reverse main", "git show --stat 8bdc04a da46f9c 11ea119 79b7726 08c5a6f 54c062a 10248de 37325d9"],
+      "verifiedBy": "code"
+    }
+  ],
+  "components": [
+    {
+      "id": "fetch-network",
+      "name": "fetch 互联网网关",
+      "file": "fetch-network.js",
+      "lines": 772,
+      "bytes": 32587,
+      "runtime": "浏览器主线程（+ vendored lwIP WASM/llhttp WASM）",
+      "exports": ["buildUpstreamUrl", "dnsOverDoh", "handleDnsQuery", "proxyToGuest", "fetchInternetGateway", "evalJS", "fetchWithFallback", "generateTlsCert", "toPemCert", "toPemKey"],
+      "functions": [
+        {"name": "macToString", "lines": "12-16", "exported": false, "role": "MAC 规范化"},
+        {"name": "encBin / decBin", "lines": "18-23", "exported": false, "role": "forge 二进制串 ↔ Uint8Array"},
+        {"name": "toPemCert / toPemKey", "lines": "25-30", "exported": true, "role": "forge 对象/字符串→PEM"},
+        {"name": "generateTlsCert", "lines": "32-48", "exported": true, "role": "RSA-2048 自签证书 CN=fetch-gateway，20 年，SHA-256"},
+        {"name": "buildUpstreamUrl", "lines": "54-76", "exported": true, "role": "scheme+port+Host+path→真实上游 URL；Host 端口优先"},
+        {"name": "evalJS", "lines": "78-86", "exported": true, "role": "间接 eval + await thenable + String/Error"},
+        {"name": "fetchWithFallback", "lines": "88-109", "exported": true, "role": "直连 fetch；非 Abort 失败回退 corsProxy"},
+        {"name": "wrapBodyForAbort", "lines": "113-132", "exported": false, "role": "响应体流包装；客户端取消→ac.abort()"},
+        {"name": "makeProxyHandler", "lines": "141-190", "exported": false, "role": "HTTP 明文代理 handler：头过滤、请求体缓冲、上游 fetch、响应头黑名单、流式 body"},
+        {"name": "execHandler", "lines": "193-200", "exported": false, "role": "jsexec：POST body→evalJS→200 text/plain"},
+        {"name": "getQuestionEndOffset", "lines": "210-221", "exported": false, "role": "DNS Question 结束偏移（含压缩指针）"},
+        {"name": "dnsQuestionType", "lines": "224-228", "exported": false, "role": "取首条 question qtype"},
+        {"name": "extractQuestionSection", "lines": "231-234", "exported": false, "role": "只截 Question（丢弃 EDNS0/OPT）"},
+        {"name": "bytesToBase64url", "lines": "237-244", "exported": false, "role": "btoa→base64url 无 ="},
+        {"name": "forwardViaDoh", "lines": "247-264", "exported": false, "role": "RFC8484 GET ?dns=，8s 超时，accept application/dns-message，fetchWithFallback"},
+        {"name": "forwardDohOrServfail", "lines": "269-277", "exported": false, "role": "DoH 成功返回 wire，否则 SERVFAIL"},
+        {"name": "dnsOverDoh", "lines": "283-285", "exported": true, "role": "VLESS 模式 A 查询/共用 DoH 终结"},
+        {"name": "buildDnsHeader", "lines": "288-296", "exported": false, "role": "12B 头：复制 ID，flags 0x8180|rcode，QD=1，AN=an"},
+        {"name": "buildSyntheticA", "lines": "301-318", "exported": false, "role": "A 应答：c00c/type1/class1/TTL60/rdlen4/syntheticIp"},
+        {"name": "buildEmpty", "lines": "321-328", "exported": false, "role": "NOERROR 空应答（AAAA）"},
+        {"name": "buildServfail", "lines": "331-338", "exported": false, "role": "rcode=2 应答"},
+        {"name": "handleDnsQuery", "lines": "341-354", "exported": true, "role": "DNS 分派（A 合成/DoH、AAAA 空、其他 DoH）"},
+        {"name": "c / m", "lines": "357-371", "exported": false, "role": "ReadableStream→async generator 适配"},
+        {"name": "startDnsServer", "lines": "374-402", "exported": false, "role": "UDP 53 收包/串行写队列/close"},
+        {"name": "withTimeout", "lines": "413-421", "exported": false, "role": "Promise 超时"},
+        {"name": "readBody", "lines": "426-449", "exported": false, "role": "2s idle 缓冲 body"},
+        {"name": "proxyToGuest", "lines": "455-509", "exported": true, "role": "反向代理页面侧：gw._http.fetch→过滤头/缓冲 body/加 Content-Length"},
+        {"name": "serveTlsConn", "lines": "516-602", "exported": false, "role": "443 forge TLS 终结→累积明文→301"},
+        {"name": "acceptLoop", "lines": "604-616", "exported": false, "role": "443 listener 接受循环"},
+        {"name": "fetchInternetGateway", "lines": "622-770", "exported": true, "role": "网关主入口：选项、双 tap、端口回调、sendOut、注入、HTTP/exec/TLS/DNS、close"}
+      ],
+      "constants": {"HOP_BY_HOP": "452-453", "defaultCorsProxy": "https://cors-anywhere.mayx.eu.org/?", "defaultDohWire": "https://dns.mayx.eu.org/dns-query", "timeouts": "DoH 8000ms; proxyToGuest 10000ms; readBody idle 2000ms"}
+    },
+    {
+      "id": "vless-gateway",
+      "name": "VLESS+WSS 网关",
+      "file": "vless-gateway.js",
+      "lines": 974,
+      "bytes": 39035,
+      "runtime": "浏览器主线程（原生 WebSocket；复用 gateway lwIP 栈）",
+      "exports": ["EMPTY", "UUID_RE", "isValidUuid", "uuidToBytes", "encodeAddress", "ipv6ToBytes", "buildVlessHeader", "wrapUdpPacket", "parseUdpPacket", "stripVlessRespHeader", "parseFrame", "rewriteFrame", "LwipNat", "switchToVless", "switchBackToDirect", "VlessTunnel", "TunnelManager"],
+      "functions": [
+        {"name": "DLOG", "lines": "16", "exported": false, "role": "globalThis.__VLESS_DEBUG 日志"},
+        {"name": "VlessTunnel", "lines": "35-151", "exported": true, "role": "一条 guest 连接↔一条 WSS；_open/_scheduleReopen/_handleDown/_flush/send/close"},
+        {"name": "TunnelManager", "lines": "156-177", "exported": true, "role": "createTunnel/stop；tunnels Set；onTunnelDown 未被使用"},
+        {"name": "EMPTY", "lines": "185", "exported": true, "role": "0 长度数据单元/EOF 哨兵"},
+        {"name": "UUID_RE / isValidUuid / uuidToBytes", "lines": "188-199", "exported": true, "role": "RFC4122 v4 UUID 校验/16 字节化"},
+        {"name": "encodeAddress / ipv6ToBytes", "lines": "202-239", "exported": true, "role": "IPv4/域名/IPv6 地址编码"},
+        {"name": "buildVlessHeader", "lines": "251-264", "exported": true, "role": "VLESS 请求头"},
+        {"name": "wrapUdpPacket / parseUdpPacket", "lines": "269-313", "exported": true, "role": "VLESS UDP [ATYP|Addr|Port|Len|Payload] 封装/解析"},
+        {"name": "stripVlessRespHeader", "lines": "317-325", "exported": true, "role": "首条响应头 [0x00,optLen] 剥离"},
+        {"name": "sum16 / fold16 / finalize16", "lines": "363-377", "exported": false, "role": "16 位反码和"},
+        {"name": "parseFrame", "lines": "396-461", "exported": true, "role": "以太网帧解析+padding 裁剪+IPv4/TCP/UDP 元信息"},
+        {"name": "writeU16 / writeIpv4", "lines": "476-484", "exported": false, "role": "原地写工具"},
+        {"name": "rewriteFrame", "lines": "490-548", "exported": true, "role": "原地改 IP/端口并重算 IP/TCP/UDP 校验和"},
+        {"name": "LwipNat", "lines": "554-890", "exported": true, "role": "DNAT+splice NAT；方法：_allocPort 595, _portFor 607, handleFrame 626, _handleTcp 651, _ensureListener 669, _acceptLoop 691, _serveTcp 705, _handleUdp 766, _ensureUdpSocket 781, _udpReceiveLoop 805, _udpOut 820, untranslate 858, stop 872"},
+        {"name": "getGateway", "lines": "896-900", "exported": false, "role": "window.__gateway / globalThis.__gateway"},
+        {"name": "switchToVless", "lines": "905-956", "exported": true, "role": "切换/重配 VLESS 模式，返回 nat"},
+        {"name": "switchBackToDirect", "lines": "959-972", "exported": true, "role": "退出 VLESS，返回中文提示"}
+      ],
+      "constants": {"PORT_MIN": 20000, "PORT_MAX": 60000, "reconnectBaseDelay": 500, "maxReconnectRetries": 6, "maxBackoffMs": 8000, "spliceGraceMs": 8000, "fields": "version 0x00; UUID 16B; addons len 0; command TCP=0x01/UDP=0x02; port BE 2B; ATYP IPv4=1/domain=2/IPv6=3; address; payload", "noEncryption": true}
+    },
+    {
+      "id": "webrtc-p2p",
+      "name": "WebRTC 局域网 L2 桥",
+      "file": "webrtc-p2p.js",
+      "lines": 285,
+      "bytes": 12464,
+      "runtime": "浏览器主线程（RTCPeerConnection/RTCDataChannel）",
+      "exports": ["initP2p(network, gateway)"],
+      "functions": [
+        {"name": "b64e / b64d", "lines": "27-28", "exported": false, "role": "未使用遗留 helper"},
+        {"name": "bytesToB64 / b64ToBytes", "lines": "31-41", "exported": false, "role": "二进制安全 base64"},
+        {"name": "gzipStr / gunzipBytes", "lines": "44-59", "exported": false, "role": "CompressionStream gzip 压缩/解压"},
+        {"name": "randomGuestIp", "lines": "61-74", "exported": false, "role": "10.0.2.3-253，避开对端末段"},
+        {"name": "frameSig / noteFrame", "lines": "78-94", "exported": false, "role": "前 64 字节 h*31 指纹，1s TTL Map，>4000 清理"},
+        {"name": "macEqual / isBroadcast", "lines": "96-103", "exported": false, "role": "MAC 比较/广播判断"},
+        {"name": "isGatewayArp", "lines": "106-113", "exported": false, "role": "ARP request 且 tpa==10.0.2.2"},
+        {"name": "attachBridge", "lines": "116-143", "exported": false, "role": "network.addPort↔DC 对插；过滤/回声抑制/peerMac 学习"},
+        {"name": "waitIce", "lines": "145-153", "exported": false, "role": "ICE 收集最多 4s"},
+        {"name": "waitDcOpen", "lines": "154-162", "exported": false, "role": "DC open/connected 最多 5s，100ms 轮询"},
+        {"name": "makeToken / parseToken", "lines": "166-174", "exported": false, "role": "base64(gzip(JSON{s,r,i})) 双向"},
+        {"name": "cleanSdp", "lines": "177-179", "exported": false, "role": "去 a=max-message-size 行"},
+        {"name": "connectedInfo", "lines": "182-188", "exported": false, "role": "本机/对端 IP + ping/curl 提示"},
+        {"name": "resetP2p", "lines": "192-201", "exported": false, "role": "关闭并清空 pc/dc/bridgePort/seen/状态"},
+        {"name": "showLocalSdp", "lines": "204-226", "exported": "window", "role": "offerer：随机 IP、PC/DC、offer、token、gateway.guestIp=myIp"},
+        {"name": "connectToPeer", "lines": "229-281", "exported": "window", "role": "role=offer→answerer 立即返回 answer token；role=answer→offerer 等 DC 打开"}
+      ],
+      "constants": {"iceServers": [], "channel": "p2p ordered:false maxRetransmits:0", "iceTimeoutMs": 4000, "dcOpenTimeoutMs": 5000, "echoTtlMs": 1000, "echoHashBytes": 64}
+    },
+    {
+      "id": "hostfs",
+      "name": "File System Access → virtio-fs 直写适配器",
+      "file": "hostfs.js",
+      "lines": 645,
+      "bytes": 20447,
+      "runtime": "浏览器主线程（async）",
+      "exports": ["HOSTFS_SUPPORTED", "createHostDirectoryFS"],
+      "functions": [
+        {"name": "now", "lines": "23-29", "exported": false, "role": "Date.now → {seconds BigInt, nanoseconds}"},
+        {"name": "valid_name", "lines": "33-47", "exported": false, "role": "路径分量校验；EINVAL/ENAMETOOLONG"},
+        {"name": "opfs_error / opfs_call", "lines": "50-74", "exported": false, "role": "DOMException→FSError 映射与包装"},
+        {"name": "checked_offset", "lines": "76-82", "exported": false, "role": "安全非负整数偏移"},
+        {"name": "default_metadata", "lines": "84-95", "exported": false, "role": "合成 mode/uid/gid/时间戳"},
+        {"name": "Node / Handle", "lines": "97-119", "exported": false, "role": "节点（parts/handle/metadata/mutation/attached）与打开句柄"},
+        {"name": "BrowserFS", "lines": "137-623", "exported": false, "role": "FS 实现；方法见 markdown §6.2"},
+        {"name": "HOSTFS_SUPPORTED", "lines": "626-628", "exported": true, "role": "showDirectoryPicker && FileSystemDirectoryHandle"},
+        {"name": "createHostDirectoryFS", "lines": "637-645", "exported": true, "role": "返回 {fs, attach, detach, getState}"}
+      ],
+      "keyMethods": {"lookup": "236-250", "getattr": "252-276", "setattr": "278-315", "open": "317-326", "create": "328-352", "read": "354-368", "write": "370-393", "flush": "397", "fsync": "399", "opendir": "401-407", "readdir": "409-420", "mkdir": "422-436", "unlink": "438-447", "rmdir": "449-458", "#copy": "460-482", "rename": "484-560", "attach": "564-594", "detach": "596-603", "getState": "605-612", "access": "616-622"},
+      "caching": {"hostfsWriteCache": "none (direct write per write(), close commits)", "flushFsync": "no-op", "pendingWrites": "always 0", "virtiofsGuestMetadataCache": "1 second when cache:true (FUSE entry_valid/attr_valid)", "guestDataPageCache": "retained; no DAX, no writeback cache", "historical": "08c5a6f (2026-08-07) buffered in memory + dirtyNodes, persisted on flush/fsync/release/detach; rewritten by 9d425b4 (2026-08-08)"}
+    },
+    {
+      "id": "sw-proxy",
+      "name": "反向代理 Service Worker",
+      "file": "sw.js",
+      "lines": 154,
+      "bytes": 7506,
+      "runtime": "Service Worker，scope=<baseDir>http/",
+      "registeredBy": "index.html:332-336",
+      "functions": [
+        {"name": "install/activate", "lines": "24-25", "role": "skipWaiting / clients.claim"},
+        {"name": "parseTarget", "lines": "31-40", "role": "<base>/http/<port>/<path>?query→{port,path} 或 null"},
+        {"name": "pending Map", "lines": "42", "role": "id→ctx"},
+        {"name": "message listener", "lines": "45-93", "role": "guest-proxy-resp：error→502；status+body→定长 Response；无 body→旧流式；done/chunk"},
+        {"name": "findGatewayClient", "lines": "96-105", "role": "clients.matchAll 找终端页 window client"},
+        {"name": "proxyToGuest (SW)", "lines": "108-147", "role": "无终端页→503；收集头/体；30s 超时；client.postMessage guest-proxy"},
+        {"name": "fetch listener", "lines": "149-154", "role": "parseTarget 命中才 respondWith"}
+      ],
+      "protocol": {"request": "{type:'guest-proxy', id:'r'+seq, request:{method,path,headers,body:Uint8Array|null,port}}", "response": "{type:'guest-proxy-resp', id, status, statusText, headers:[[k,v]], body:Uint8Array}", "error": "{type:'guest-proxy-resp', id, error} → 502", "legacy": "{status 无 body, chunk, done, workerId} 兼容保留；页面不再发送", "timeouts": {"swFallbackMs": 30000, "pageTotalMs": 10000, "pageIdleMs": 2000}}
+    },
+    {
+      "id": "coi-sw",
+      "name": "COOP/COEP 隔离 Service Worker",
+      "file": "coi-serviceworker.min.js",
+      "lines": 49,
+      "bytes": 1807,
+      "runtime": "页面脚本 + Service Worker，scope=<baseDir>",
+      "origin": "coi-serviceworker v0.1.7 + mini-coi（MIT）",
+      "functions": [
+        {"name": "页面分支", "lines": "4-9", "role": "register(currentScript.src,{scope:'.'})；updatefound→reload；active&&!controller→reload"},
+        {"name": "SW 分支", "lines": "11-48", "role": "cache-v1；install/activate；fetch 拦截：导航清缓存，GET 非导航命中缓存；成功响应加 COOP/COEP/CORP 并缓存"}
+      ],
+      "headers": {"Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "cross-origin"},
+      "cache": {"name": "cache-v1", "behavior": "GET 非导航写入带头 clone；导航删除整个 cache；status 0 或 >399 原样返回不缓存；204 用 null body"}
+    }
+  ],
+  "indexIntegration": {
+    "file": "index.html",
+    "coiScript": "142",
+    "imports": "163-168",
+    "gatewayVars": "170-172",
+    "hostfsCreate": "191-193",
+    "mountHostFolder": "205-230",
+    "unmountHostFolder": "233-245",
+    "xterm": "248-281",
+    "proxyBaseDirAndScope": "291-292",
+    "postToProxySw": "293-299",
+    "swMessageListener": "300-331",
+    "swRegister": "332-336",
+    "crossOriginIsolatedGate": "338-343",
+    "consolePipeline": "345-373",
+    "bootOut": "377-381",
+    "initcpioFetch": "383-388",
+    "networkAndRandMac": "390-396",
+    "gatewayOptions": {"gatewayIp": "10.0.2.2", "gatewayMac": "randMac() → 02:xx:xx:xx:xx:xx", "syntheticIp": "203.0.113.1", "forceHttps": true, "execPort": 20728, "fetch": "(...args)=>fetch(...args)", "debug": false},
+    "gatewayInitCall": "397-411",
+    "windowGlobals": {"__gateway": "408", "switchToVless": "409", "switchBackToDirect": "410", "initP2p": "411"},
+    "devices": "419-426",
+    "spawnMachine": "428-434, cpus=min(8,hardwareConcurrency), cmdline='quiet'",
+    "hostfsDevice": {"tag": "hostfs", "cache": true, "line": 425},
+    "status": "437-451"
+  },
+  "flows": [
+    {"id": "direct-http", "name": "Direct 模式：guest 访问 http(s)://站点", "steps": ["guest 查 DNS A → 10.0.2.2:53 → 203.0.113.1", "wget 连接 203.0.113.1:80(https 则 443)，目的 MAC=网关", "交换机投网关端口 → tapAWriter → lwIP（tapB 认领 203.0.113.1）", "80 listener → @tcpip/http 解析请求 → makeProxyHandler", "buildUpstreamUrl 还原 https://Host/path → 浏览器 fetch（失败回退 corsProxy）", "响应流经 wrapBodyForAbort → @tcpip/http chunked → lwIP → 交换机 → guest"], "evidence": ["fetch-network.js:141-190", "fetch-network.js:301-318", "fetch-network.js:622-770"]},
+    {"id": "tls-redirect", "name": "HTTPS 入口 → 301 降级 → 80 升级 https 出网", "steps": ["guest TLS ClientHello 到 203.0.113.1:443", "forge.tls server 握手（自签 RSA-2048；4 套件）", "dataReady 累积明文到 \\r\\n\\r\\n", "回复 301 Location: http://Host/path，关闭", "guest 跟到 80 → forceHttps 代理 → https://Host/path 浏览器 fetch"], "evidence": ["fetch-network.js:511-602", "fetch-network.js:725,729-730", "index.html:402"]},
+    {"id": "dns", "name": "DNS 分派与 DoH", "steps": ["UDP socket 10.0.2.2:53 收包", "qtype=A：direct→合成 203.0.113.1 TTL60；VLESS→DoH", "qtype=AAAA→NOERROR 空", "其他→RFC8484 GET ?dns=base64url，accept application/dns-message，8s 超时", "失败→SERVFAIL；writeChain 串行回写"], "evidence": ["fetch-network.js:210-354", "fetch-network.js:374-402"]},
+    {"id": "jsexec", "name": "jsexec 遥控", "steps": ["guest echo/heredoc JS → wget --post-file http://10.0.2.2:20728/", "lwIP → @tcpip/http → execHandler → request.text()", "evalJS 间接 eval/await → String", "200 text/plain 回 guest（错误也是 200 'Error: …'）"], "evidence": ["fetch-network.js:78-86, 193-200, 726", "origin/initramfs:bin/jsexec"]},
+    {"id": "vless-tcp", "name": "VLESS 模式 TCP（DNAT+splice）", "steps": ["guest 解析真实 IP（DoH）；SYN 目的 MAC=网关", "网关端口回调 → LwipNat.handleFrame → _handleTcp → natPort 分配 → rewriteFrame(dst=10.0.2.2:natPort) → 注入 lwIP", "lwIP listener accept → _serveTcp → makeTunnel(真实 ip,port,0x01)", "VlessTunnel 建 WSS；首包 VLESS header，之后各数据单元", "lwIP 回程帧经 sendOut → untranslate(src=真实 ip:port) → 交换机 → guest", "服务端 EOF：0 长数据单元 → onData(EMPTY) → writer.close → FIN；guest 关写端：tunnel.send(EMPTY)"], "evidence": ["vless-gateway.js:554-761", "vless-gateway.js:858-869", "fetch-network.js:681-719"]},
+    {"id": "vless-udp", "name": "VLESS 模式 UDP", "steps": ["guest UDP 到外部目标 → _handleUdp → natPort(\"u:\"+dstIp) → DNAT → 注入", "lwIP UDP socket 收到 {host,port,data} → _udpOut 按 (natPort,guestIp:guestPort) 建 flow/tunnel(0x02)", "wrapUdpPacket(dstIp,dstPort,data) 每包带地址头", "回程 onData→parseUdpPacket→writer.write 给 guest 源；出网关前 untranslate 还原源"], "evidence": ["vless-gateway.js:766-851", "vless-gateway.js:269-313"]},
+    {"id": "vless-switch", "name": "模式切换", "steps": ["switchToVless 校验 v4 UUID/网关/_stack/_injectToLwip；停旧 manager；_vlessMode=true", "复用或新建 LwipNat；挂 _vlessIntercept/_natUntranslate", "switchBackToDirect：停 manager 与 nat；摘钩子；_vlessMode=false；_startDns；返回字符串"], "evidence": ["vless-gateway.js:905-972", "index.html:409-410"]},
+    {"id": "p2p-signal", "name": "P2P 三步人肉信令", "steps": ["A: connector → jsexec showLocalSdp → tokenA+IP_A → ip addr/route 配 IP", "A 把 connector '<tokenA>' 给 B", "B: jsexec connectToPeer(tokenA) → answerer 立即返回 tokenB+IP_B → 配 IP_B → 把 tokenB 回传 A", "A: jsexec connectToPeer(tokenB) → setRemoteDescription(answer) → 等 DC open → connectedInfo"], "evidence": ["webrtc-p2p.js:166-281", "origin/initramfs:bin/connector"]},
+    {"id": "p2p-data", "name": "P2P 数据面", "steps": ["guest A ARP 广播 who-has peer IP → 交换机泛洪 → 桥端口 → DC → B 桥 → B 交换机 → B guest 回 ARP reply（单播 A guest MAC）", "B 桥已从 A 的 ARP 源 MAC 学到 peerMac → 放行单播 → DC → A 桥学习 B guest MAC → A guest", "后续 IP 单播直接交换机→桥→DC→对端；广播泛洪；回声指纹丢弃回环；对 10.0.2.2 的 ARP 请求不外泄"], "evidence": ["webrtc-p2p.js:76-143", "vendor/linux/dist/virtio/net.js:31-74"]},
+    {"id": "hostfs", "name": "本地文件夹挂载/直写/解绑", "steps": ["guest mount_host → jsexec window.mountHostFolder() → showDirectoryPicker → hostfs.attach", "guest: mkdir -p /mnt/host; mount -t virtiofs hostfs /mnt/host", "VFS→FUSE→virtio-fs(deviceId 26)→BrowserFS.lookup/getattr/read/write", "write: createWritable({keepExistingData:true})→seek→write→close（每次直写落盘）", "umount_host：先 umount 再 jsexec window.unmountHostFolder() → detach（只解绑）"], "evidence": ["hostfs.js:137-645", "origin/initramfs:bin/mount_host", "origin/initramfs:bin/umount_host", "index.html:205-245,424-426"]},
+    {"id": "reverse-proxy", "name": "反向代理：浏览器→guest httpd", "steps": ["浏览器 GET <base>/http/80/ → sw.js 拦截 → parseTarget", "findGatewayClient → client.postMessage guest-proxy", "终端页 message → proxyToGuest → gw._http.fetch http://guestIp:80/ → lwIP tcp.connect → 交换机 → guest httpd", "readBody 2s idle 缓冲 → 加 Content-Length → reg.active.postMessage guest-proxy-resp", "SW new Response(body) → 浏览器"], "evidence": ["sw.js:27-154", "fetch-network.js:404-509", "index.html:300-336"]},
+    {"id": "coi", "name": "COI 首次加载", "steps": ["index 加载 coi-serviceworker.min.js → 注册 scope '.'", "SW install/activate；r.active && !controller → location.reload()", "再次导航：fetch → 加 COOP/COEP/CORP → crossOriginIsolated=true", "模块检查通过 → 网关/VM 启动；GET 静态资源进 cache-v1"], "evidence": ["coi-serviceworker.min.js:4-48", "index.html:142,338-343"]}
+  ],
+  "protocols": {
+    "httpProxy": {
+      "listeners": {"80": "makeProxyHandler(gw, forceHttps?'https':'http', 80) @tcpip/http", "443": "stack.tcp.listen({port:443}) → forge TLS → 301", "execPort": "20728 bound gw.gatewayIp → execHandler", "dns": "UDP 53 bound gw.gatewayIp"},
+      "upstreamURLRules": ["Host header port takes precedence", "Host port + https: omit only 443", "Host port + http: omit only 80", "No Host port: effPort=listener port(80); https omit 80|443; http omit 80", "IPv6 [::1]:8080 supported"],
+      "requestHeadersDropped": ["host", "content-length", "connection", "transfer-encoding"],
+      "responseHeadersDropped": ["content-encoding", "content-length", "transfer-encoding", "connection"],
+      "requestBody": "POST/PUT/PATCH buffered to Uint8Array",
+      "responseBody": "streamed through wrapBodyForAbort; ac.abort on client cancel",
+      "fallback": "fetchWithFallback: direct fetch; non-AbortError failure + corsProxy → fetch(corsProxy+url); AbortError no retry"
+    },
+    "tlsTermination": {
+      "library": "vendored node-forge 1.4.0 + local patches",
+      "basePackage": "node-forge 1.4.0 (upstream only two SHA1 CBC suites; prf_sha256 stubbed FIXME, TLS 1.1/1.0 only)",
+      "localPatch": "forge.js:14796-14830 adds TLS_RSA_WITH_AES_128_CBC_SHA256 (0x003C) and TLS_RSA_WITH_AES_256_CBC_SHA256 (0x003D); plus TLS 1.2 patch (prf_sha256/P_SHA256, tls_handshakeHash SHA-256, hmac_sha256, TLS_1_2 in SupportedVersions, version negotiation fix, session.sha256 accumulators, Finished verify_data, generateKeys PRF selection; TLS patch portion 14 hunks +111/-18 net +93; plus 3 build-dead-code hunks +4/-4; total 17 hunks +115/-22 = 137 changed lines) — cross-checked with runtime-analyst; see runtime.md §8.2 / runtime.json.forge",
+      "version": "TLS 1.2 ({major:3,minor:3})",
+      "cert": "RSA-2048, self-signed, CN=fetch-gateway, serial 01, validity 20 years, SHA-256",
+      "verifyClient": false,
+      "cipherSuites": [
+        {"name": "TLS_RSA_WITH_AES_256_CBC_SHA256", "id": "0x003D", "enc": "AES-256-CBC", "mac": "HMAC-SHA256"},
+        {"name": "TLS_RSA_WITH_AES_128_CBC_SHA256", "id": "0x003C", "enc": "AES-128-CBC", "mac": "HMAC-SHA256"},
+        {"name": "TLS_RSA_WITH_AES_256_CBC_SHA", "id": "0x0035", "enc": "AES-256-CBC", "mac": "HMAC-SHA1"},
+        {"name": "TLS_RSA_WITH_AES_128_CBC_SHA", "id": "0x002F", "enc": "AES-128-CBC", "mac": "HMAC-SHA1"}
+      ],
+      "behavior": "handshake → decrypt plaintext → accumulate until CRLFCRLF → 301 Location http://Host/path Content-Length:0 Connection: close → close",
+      "purpose": "convert guest HTTPS to HTTP so plain proxy can handle; upstream TLS done by browser fetch",
+      "note": "no ECDHE/GCM/TLS1.3; base node-forge 1.4.0 already had 0x002F/0x0035; local patch adds 0x003C/0x003D and real TLS 1.2 (P_SHA256 etc.) for busybox 1.38 default 0x003D"
+    },
+    "dns": {
+      "server": "UDP socket stack.udp.open({host:gatewayIp,port:53}); serialized writeChain",
+      "dispatch": {"A": "direct→buildSyntheticA(203.0.113.1,TTL60); VLESS→dnsOverDoh", "AAAA": "buildEmpty NOERROR (both modes)", "malformed": "buildServfail rcode2", "other": "forwardDohOrServfail → RFC8484 GET dohWire?dns=base64url; accept application/dns-message; 8s; fallback corsProxy; fail→SERVFAIL"},
+      "header": "ID copied; flags 0x8180|rcode; QD=1; AN=an; question only (EDNS0/OPT stripped)",
+      "verifiedVectors": {"A": "123481800001000100000000076578616d706c6503636f6d0000010001c00c000100010000003c0004cb007101", "AAAA": "123481800001000000000000076578616d706c6503636f6d00001c0001", "MX_offline_SERVFAIL": "123481820001000000000000076578616d706c6503636f6d00000f0001"},
+      "note": "dnsOverDoh comment says all types but AAAA stays empty in VLESS mode"
+    },
+    "jsexec": {
+      "endpoint": "POST http://10.0.2.2:20728/ (bound host gw.gatewayIp); guest wget --post-file",
+      "execution": "(0,eval)(src) in page global scope; await thenable; null/undefined→''; else String(r); error→'Error: '+message; HTTP 200 text/plain always",
+      "guestCallers": ["bin/jsexec", "bin/mount_host", "bin/umount_host", "bin/connector", "bin/open", "bin/fetch_articles", "bin/comment"],
+      "hostAPIsReachable": ["window.mountHostFolder", "window.unmountHostFolder", "window.showLocalSdp", "window.connectToPeer", "window.switchToVless", "window.switchBackToDirect", "window.open", "window.__gateway", "any page-global JS/fetch/DOM"],
+      "trustBoundary": "guest is fully trusted to control host page (not a sandbox)"
+    },
+    "vless": {
+      "transport": "browser native WebSocket, address passed verbatim (intended wss://); binaryType arraybuffer; one WSS per guest TCP/UDP connection; no mux",
+      "requestHeader": "[0]=0x00 version; [1..16]=UUID (v4 only, 16 bytes); [17]=addons len 0; [18]=command (0x01 TCP, 0x02 UDP); [19..20]=port BE; [21]=ATYP (1 IPv4, 2 domain len-prefixed, 3 IPv6 16B); [22..]=address; then payload",
+      "responseHeader": "first WS message: [0x00][optLen]; strip 2+optLen only once; EMPTY after header-only first msg is not EOF; zero-length data unit = EOF",
+      "udpFrame": "[ATYP][Addr][Port 2BE][Length 2BE][Payload] per datagram; parse returns {host,port,payload,consumed}",
+      "wsMessages": "first: header as its own binary message, then each data chunk as a message; queued until onopen",
+      "reconnect": "connect failure: retry<=6 with delay min(500*2^(n-1),8000)ms; post-open close/error: no reconnect, _handleDown → onDown/onClose → close guest conn",
+      "encryption": "NONE at VLESS layer; WSS TLS provides confidentiality; UUID plaintext inside WSS; forge TLS unrelated",
+      "nat": {"impl": "LwipNat on gateway's lwIP WASM stack", "portPool": "20000-60000 round-robin; TCP key 'ip:port'; UDP key 'u:ip:port'", "tcp": "DNAT dst→10.0.2.2:natPort → inject tapA → wildcard? bind host 10.0.2.2 listener → accept → splice conn↔VlessTunnel(0x01); return frames untranslate src→real target", "udp": "same DNAT + stack.udp.open(gatewayIp:natPort); flow key natPort|guestIp:guestPort; own tunnel(0x02) per flow; wrapUdp per datagram", "untranslate": "only frames srcIp==gatewayIp and srcPort in portTargets; rewrite srcIp/srcPort; checksums recomputed", "rewrite": "in-place copy up to 14+totalLen (drop eth padding); rewrite IP/ports; recompute IP checksum and TCP checksum always; UDP checksum only if original nonzero (0→0xffff if computed 0); preserves TCP options"},
+      "switch": {"on": "switchToVless(address,uuid): validates v4 UUID; stops old manager; _vlessMode=true; reuse/new LwipNat; sets _vlessIntercept/_natUntranslate; returns nat", "off": "switchBackToDirect(): stops manager & nat; clears hooks; _vlessMode=false; _startDns(); returns '已退出 VLESS 模式。'", "note": "80/443 fetch proxy listeners stay; AAAA stays empty; DNS DoH stays via browser fetch"}
+    },
+    "webrtc": {
+      "model": "one RTCPeerConnection; one RTCDataChannel 'p2p' {ordered:false,maxRetransmits:0}; iceServers: []",
+      "signaling": "manual copy/paste of single-line base64(gzip(JSON{sdp,role,ip}))) token via connector; roles offer/answer; cleanSdp removes a=max-message-size",
+      "offerer": "showLocalSdp: random IP 10.0.2.3-253, createOffer, waitIce<=4s, returns token + P2P_LOCAL_IP=IP; gateway.guestIp=IP; _guestIpExplicit=true",
+      "answerer": "connectToPeer(offer): reset if pc; myIp=randomGuestIp(peerIp); RTCPeerConnection; ondatachannel→attachBridge; createAnswer; waitIce; returns answer token+P2P_LOCAL_IP immediately; gateway.guestIp=IP",
+      "offererFinish": "connectToPeer(answer): setRemoteDescription; waitDcOpen<=5s; fail→resetP2p+message; success→connectedInfo",
+      "bridge": {"switchToDc": ["drop frame<14B", "drop isGatewayArp (ARP request tpa==gatewayIp)", "drop unicast unless peerMac known and dst==peerMac", "drop echo by noteFrame", "dc.send(frame) if open"], "dcToSwitch": ["drop frame<14B", "drop echo by noteFrame without learning", "peerMac=src MAC frame[6..12]", "bridgePort.send(frame)"]},
+      "echoSuppression": "frameSig = first min(len,64) bytes, h=(h*31+b)>>>0; seen Map sig→expiry; TTL 1000ms; prune expired when >4000",
+      "guestScript": "connector: jsexec showLocalSdp/connectToPeer; grep token & P2P_LOCAL_IP; ip addr flush/add eth0 <ip>/24; ip route add default via 10.0.2.2; prints copy instructions; 3-step manual handshake"
+    },
+    "hostfs": {
+      "device": "virtio-fs deviceId 26, FUSE ABI, tag hostfs, cache:true ⇒ entry_valid/attr_valid 1s; no DAX/writeback/direct I/O",
+      "backend": "BrowserFS direct write; per-node mutation chain; node identity by path Map; deleted node attached=false→old handles EBADF/ENOENT",
+      "write": "createWritable({keepExistingData:true})→seek(offset)→write(copy.buffer)→close; mtime/ctime updated; flush/fsync empty",
+      "setattr": "size→truncate via writable; mode/uid/gid/atime/mtime/ctime only in memory metadata; mtimeOverride when explicitly set",
+      "read": "getFile()→slice(offset,offset+len).arrayBuffer()→Uint8Array",
+      "rename": "copy to non-existing dest then delete source; existing dest→EOPNOTSUPP; non-atomic; directories recursive; stream().pipeTo for files",
+      "errors": {"InvalidModificationError": "ENOTEMPTY", "NoModificationAllowedError": "EACCES", "NotAllowedError": "EACCES", "NotFoundError": "ENOENT", "QuotaExceededError": "ENOSPC", "TypeMismatchError": "EINVAL", "default": "EIO"},
+      "unsupported": ["symlink", "readlink", "statfs (removed 8/8)", "hardlink", "atomic rename replace", "POSIX unlink-while-open"]
+    },
+    "serviceWorkerProxy": {
+      "scope": "<baseDir>http/",
+      "urlPattern": "<baseDir>/http/<port>/<path>?<query>",
+      "transport": "standard client.postMessage / registration.active.postMessage with plain objects + id; no MessageChannel/BroadcastChannel",
+      "timeouts": {"noGatewayClient": "immediate 503", "swNoReply": "30000ms→503", "pageTotal": "10000ms", "readBodyIdle": "2000ms"},
+      "statusCodes": {"pageError": 502, "noTerminalPage": 503, "noReply": 503},
+      "headers": "hop-by-hop stripped both ways; guest request Connection: close; response Content-Length set to buffered length",
+      "limitations": ["buffers full body; no streaming/SSE/WebSocket upgrade", "only terminal page(s) with gateway", "guest service must listen on reachable IP/0.0.0.0", "HTTP only to guest"]
+    },
+    "coi": {
+      "scope": ".",
+      "headers": ["Cross-Origin-Opener-Policy: same-origin", "Cross-Origin-Embedder-Policy: require-corp", "Cross-Origin-Resource-Policy: cross-origin"],
+      "cache": "cache-v1; GET non-navigate cache-first; navigate deletes cache; status 0/>399 passthrough; 204 null body",
+      "why": "crossOriginIsolated required for shared WebAssembly memory/SharedArrayBuffer used by @tombl/linux",
+      "gate": "index.html:338-343 throws if !window.crossOriginIsolated"
+    }
+  },
+  "constants": {
+    "ips": {"gateway": "10.0.2.2", "guestDefault": "10.0.2.15", "synthetic": "203.0.113.1", "p2pRange": "10.0.2.3-10.0.2.253"},
+    "macs": {"gateway": "randMac(): 02:xx:xx:xx:xx:xx (old fixed ca:fe:ba:be:07:28; default fallback 52:55:0a:00:02:02)", "guestNic": "random locally-administered by ethernetDevice"},
+    "ports": {"http": 80, "https": 443, "exec": 20728, "dns": 53, "vlessNatMin": 20000, "vlessNatMax": 60000, "swProxy": "any 1-65535 in URL, reaches guest"},
+    "urls": {"corsProxy": "https://cors-anywhere.mayx.eu.org/?", "dohWire": "https://dns.mayx.eu.org/dns-query"},
+    "timeoutsMs": {"doh": 8000, "proxyToGuestTotal": 10000, "readBodyIdle": 2000, "swFallback": 30000, "iceGather": 4000, "dcOpen": 5000, "wsBackoffBase": 500, "wsBackoffMax": 8000, "spliceGrace": 8000, "echoTtl": 1000, "fuseMetaCache": 1000},
+    "limits": {"vlessRetries": 6, "vlessPortPool": 40001, "lwipTcpPcb": 256, "maxPendingFrames": 256, "echoHashBytes": 64, "echoSeenPrune": 4000, "nameMaxBytes": 255, "ipv4HeaderMin": 20, "arpFrameCheckMin": 42, "minEthernetFrame": 14},
+    "dns": {"TTL": 60, "A": 1, "AAAA": 28, "SERVFAIL": 2, "flagsBase": "0x8180"},
+    "ethertypes": {"IPv4": "0x0800", "ARP": "0x0806"},
+    "ipprotos": {"TCP": 6, "UDP": 17},
+    "vless": {"version": "0x00", "addonsLen": 0, "cmdTcp": "0x01", "cmdUdp": "0x02", "atypIpv4": 1, "atypDomain": 2, "atypIpv6": 3}
+  },
+  "timeline": [
+    {"hash": "2b876b2", "date": "2026-07-20", "event": "初始骨架：上游 coi + xterm + @tombl/linux + initramfs + 8MB RAM blockDevice；无网络", "type": "init"},
+    {"hash": "8bdc04a", "date": "2026-07-22", "event": "fetch-network.js 首版：814 行手写 slirp 风 TCP/IP/DNS/jsexec；去掉 blockDevice、加 virtio-net 与网关选项", "type": "network-v1"},
+    {"hash": "d6b537b", "date": "2026-07-23", "event": "evalJS 改 async 支持 Promise；startExec await", "type": "fix"},
+    {"hash": "72d2ef8", "date": "2026-07-23", "event": "手写 TCP 重传上限 8；连接键 srcPort:dstPort", "type": "fix"},
+    {"hash": "da46f9c", "date": "2026-07-23", "event": "换 lwIP WASM + forge TLS；双 tap 合成 IP；443→301；vendor/tcpip + vendor/forge", "type": "network-v2"},
+    {"hash": "72ff22b", "date": "2026-07-23", "event": "ChunkBuffer/findHeaderEnd 性能优化", "type": "perf"},
+    {"hash": "11ea119", "date": "2026-07-23", "event": "@tcpip/http(llhttp wasm) + vendor/tcpip-dns；不再手写 HTTP 解析", "type": "network-v3"},
+    {"hash": "6a5a70f", "date": "2026-07-24", "event": "请求体缓冲为 Uint8Array（duplex 兼容）", "type": "fix"},
+    {"hash": "02a553a", "date": "2026-07-24", "event": "改流式请求体 + x-fetch-abort（后被 revert）", "type": "reverted"},
+    {"hash": "79b7726", "date": "2026-07-24", "event": "新增 sw.js 反向代理 + proxyToGuest + guestIp 自动学习（手写 HTTP 解析版）", "type": "reverse-proxy"},
+    {"hash": "e5d19e4", "date": "2026-07-24", "event": "反向代理复用 gw._http.fetch + withTimeout + readBody；删手写解析", "type": "refactor"},
+    {"hash": "c299f74", "date": "2026-07-26", "event": "COI SW 加 cache-v1；cb7648a 已换 mini-coi", "type": "coi"},
+    {"hash": "ec3136b", "date": "2026-07-27", "event": "DoH JSON /resolve + vendor/tcpip-dns", "type": "dns-v1"},
+    {"hash": "0c53ce1", "date": "2026-07-27", "event": "删 tcpip-dns；改 RFC8484 wire GET DoH 原样转发", "type": "dns-v2"},
+    {"hash": "b1f6a38", "date": "2026-07-27", "event": "DoH 8s 超时", "type": "fix"},
+    {"hash": "753e804", "date": "2026-07-27", "event": "UDP socket ReadableStream async iterator 适配器", "type": "fix"},
+    {"hash": "484492e", "date": "2026-07-27", "event": "DNS Question 解析修正（EDNS0/压缩指针）", "type": "fix"},
+    {"hash": "a2e45a4", "date": "2026-08-07", "event": "dist→vendor/linux 重组；新增 virtio/fs.js；README 改写", "type": "vendor"},
+    {"hash": "08c5a6f", "date": "2026-08-07", "event": "hostfs 初版（内存缓冲缓存写回）+ virtio-fs 挂载 + mount_host/umount_host", "type": "hostfs-v1"},
+    {"hash": "9d425b4", "date": "2026-08-08", "event": "hostfs 重写为 BrowserFS 直写；index 去 pagehide flush", "type": "hostfs-v2"},
+    {"hash": "fb71b49", "date": "2026-08-08", "event": "暂删 flush/fsync/statfs", "type": "fix"},
+    {"hash": "d0be956", "date": "2026-08-08", "event": "加回空 flush/fsync（设备契约）", "type": "fix"},
+    {"hash": "54c062a", "date": "2026-08-15", "event": "add p2p：webrtc-p2p.js + connector + randMac + 网关 MAC 随机化", "type": "p2p"},
+    {"hash": "b4902e0", "date": "2026-08-15", "event": "resetP2p 自动复位/失败清理", "type": "p2p-fix"},
+    {"hash": "a4fc3d1", "date": "2026-08-16", "event": "answerer 立即返回 answer token；ondatachannel 统一 attachBridge；移除 window.resetP2p", "type": "p2p-fix"},
+    {"hash": "5540d40", "date": "2026-08-17", "event": "initP2p(network,gateway) 注入；gateway.guestIp=myIp；connectedInfo 不再附 P2P_LOCAL_IP", "type": "p2p-refactor"},
+    {"hash": "d559454", "date": "2026-08-21", "event": "fetch-network 清理：删 x-fetch-abort/旧字节工具，简化 handler", "type": "cleanup"},
+    {"hash": "10248de", "date": "2026-08-25", "event": "add vless：VlessTunnel/TunnelManager + 手写 VlessNat；vendor/tcpip-wire.js", "type": "vless-v1"},
+    {"hash": "37325d9", "date": "2026-08-30", "event": "终版：LwipNat DNAT/splice 替换手写 VlessNat；switchBackToDirect；buildUpstreamUrl 端口修复；_startDns；close 修 dnsServer", "type": "vless-v2"}
+  ],
+  "fileIntroductions": [
+    {"file": "fetch-network.js", "commit": "8bdc04a", "date": "2026-07-22"},
+    {"file": "vendor/forge/forge.js", "commit": "da46f9c", "date": "2026-07-23"},
+    {"file": "vendor/tcpip/*", "commit": "da46f9c", "date": "2026-07-23"},
+    {"file": "vendor/tcpip-http/*", "commit": "11ea119", "date": "2026-07-23"},
+    {"file": "vendor/tcpip-dns/index.js", "commit": "ec3136b (deleted 0c53ce1)", "date": "2026-07-27"},
+    {"file": "sw.js", "commit": "79b7726", "date": "2026-07-24"},
+    {"file": "vendor/linux/dist/virtio/fs.js", "commit": "a2e45a4", "date": "2026-08-07"},
+    {"file": "hostfs.js", "commit": "08c5a6f (rewritten 9d425b4)", "date": "2026-08-07"},
+    {"file": "webrtc-p2p.js", "commit": "54c062a", "date": "2026-08-15"},
+    {"file": "vendor/tcpip-wire.js", "commit": "10248de", "date": "2026-08-25"},
+    {"file": "vless-gateway.js", "commit": "10248de (NAT rewritten 37325d9)", "date": "2026-08-25"}
+  ],
+  "staticFindings": [
+    {"id": "SF01", "severity": "medium", "confidence": "high", "location": "fetch-network.js:729,763", "finding": "stopTlsAccept() 从未定义，try/catch 吞掉 ReferenceError；tlsListener 为局部变量，close() 无法关闭 443 accept loop。", "impact": "gw.close() 遗留 443 listener；与注释声称清理已修不符。"},
+    {"id": "SF02", "severity": "low", "confidence": "high", "location": "fetch-network.js:279-282 vs 341-354", "finding": "dnsOverDoh 注释说所有类型走 DoH，但 VLESS 模式 AAAA 仍 buildEmpty。", "impact": "效果是强制 IPv4；仅注释不准确。"},
+    {"id": "SF03", "severity": "low", "confidence": "high", "location": "sw.js:5-7, 67-92; index.html:321-330", "finding": "SW 注释仍说流式转发，页面已改为一次性 body；旧 chunk/done 协议保留但页面不发 workerId。", "impact": "主路径正确；legacy 多页 claimed 保护有空档。"},
+    {"id": "SF04", "severity": "low", "confidence": "high", "location": "index.html:232,239; hostfs.js:596-603", "finding": "卸载注释/错误文案仍称把内存改动写回；终版 detach 只解绑，无内存缓冲。", "impact": "误导阅读者。"},
+    {"id": "SF05", "severity": "low", "confidence": "high", "location": "vless-gateway.js:735-736 vs 156-172", "finding": "LwipNat._serveTcp 覆盖 tunnel.onDown；TunnelManager 的 tunnels.delete/onTunnelDown 永不执行。", "impact": "tunnels Set 暂留已结束隧道直到 stop()/换 manager。"},
+    {"id": "SF06", "severity": "medium", "confidence": "medium", "location": "webrtc-p2p.js:136,124", "finding": "peerMac 从所有 DC 入向帧源 MAC 学习，可能被对端网关广播帧（如 ARP who-has 对端 guest）覆盖成对端网关 MAC，导致本端单播被桥过滤。", "impact": "静态分析推断的潜在竞态，未在真实浏览器复现。"},
+    {"id": "SF07", "severity": "low", "confidence": "high", "location": "webrtc-p2p.js:270-272; origin/initramfs:bin/connector", "finding": "offerer 撞 IP 时页面重生 myIp 但不输出 P2P_LOCAL_IP、不更新 gateway.guestIp，shell 收不到新 IP。", "impact": "1/251 撞车路径不一致。"},
+    {"id": "SF08", "severity": "low", "confidence": "high", "location": "webrtc-p2p.js:27-28,141; vless-gateway.js:161,168; fetch-network.js:734-736", "finding": "死代码/死钩子：b64e/b64d；onopen 的 console.log；_stopDns 无调用；onTunnelDown 未用。", "impact": "无功能错误；迭代沉积。"},
+    {"id": "SF09", "severity": "low", "confidence": "high", "location": "fetch-network.js:54-76 注释 vs 725-730", "finding": "注释中的 curl http://example.com:8080/api 在最终仅监听 80/443/20728 的拓扑下会先被 lwIP RST；端口修复只对 Host 头带端口的已监听请求生效。", "impact": "注释动机例子与最终拓扑略有出入。"},
+    {"id": "SF10", "severity": "low", "confidence": "high", "location": "hostfs.js:616-622 vs 278-393", "finding": "readOnly 只在 access() 检查；create/write/setattr/rename/unlink 未显式检查 #readOnly（依赖设备先调 access 或 FSA 抛 NotAllowedError）。", "impact": "只读降级路径健壮性不足。"},
+    {"id": "SF11", "severity": "low", "confidence": "high", "location": "hostfs.js:370-393", "finding": "每次 write 重开/关 writable（FSA swap-file 整文件重写）；大文件/大量小写性能低于初版内存缓冲。", "impact": "有意的直写取舍。"},
+    {"id": "SF12", "severity": "low", "confidence": "medium", "location": "index.html:203-219; origin/initramfs:bin/mount_host", "finding": "showDirectoryPicker 通常需用户激活；jsexec eval 非手势，需用户先点页面。", "impact": "UX/浏览器策略风险。"},
+    {"id": "SF13", "severity": "high", "confidence": "high", "location": "origin/initramfs:bin/comment", "finding": "脚本内硬编码 GitHub API Authorization Basic 凭据（公开仓库可读）。", "impact": "凭据暴露，建议撤销/轮换；详见 task-1 initramfs 报告。"},
+    {"id": "SF14", "severity": "low", "confidence": "high", "location": "LICENSE; vendor/linux/README.md", "finding": "根 LICENSE 沿用上游模板文案（this package/README.md），实质为 MIT（JS）+ GPL-2.0-only WITH Linux-syscall-note（vmlinux.wasm）。", "impact": "文档表述陈旧；许可实质明确。"}
+  ],
+  "deskObjectIdeas": [
+    {"object": "门牌/信箱「203.0.113.1」", "mapsTo": ["syntheticIp", "buildSyntheticA", "makeProxyHandler"], "motion": "所有域名 A 记录吐同一 IP；Host 门牌分诊", "evidence": ["fetch-network.js:143-146,301-318,629"]},
+    {"object": "双面网关路由器 tapA/tapB", "mapsTo": ["createTap ×2", "lwIP WASM", "port callback"], "motion": "插上 tapB → 假 IP 亮灯、SYN-ACK；拔掉 → 丢包", "evidence": ["fetch-network.js:647-689", "experiment 10.1"]},
+    {"object": "分拣台/传送门", "mapsTo": ["makeProxyHandler", "buildUpstreamUrl", "fetchWithFallback", "wrapBodyForAbort"], "motion": "guest 明文→浏览器 fetch→chunked 流回；直连失败切 CORS 代理", "evidence": ["fetch-network.js:54-190"]},
+    {"object": "旋转门 + 自签证书印章", "mapsTo": ["serveTlsConn", "generateTlsCert", "forceHttps"], "motion": "TLS 握手 → 301 到 http → 80 再升级 https 出网", "evidence": ["fetch-network.js:32-48,511-602,725", "index.html:402"]},
+    {"object": "黄页/电话亭", "mapsTo": ["startDnsServer", "handleDnsQuery", "forwardViaDoh"], "motion": "A→203.0.113.1；AAAA→空；MX/TXT→DoH 电话；VLESS 模式 A 也拨 DoH", "evidence": ["fetch-network.js:210-354"]},
+    {"object": "对讲机/后门小窗", "mapsTo": ["execHandler", "evalJS", "execPort 20728", "bin/jsexec"], "motion": "wget POST JS → 页面 eval → 文件夹选择器/SDP/开窗/切 VLESS", "evidence": ["fetch-network.js:78-86,193-200,726"]},
+    {"object": "NAT 转盘/分拣滑槽", "mapsTo": ["LwipNat", "rewriteFrame", "untranslate"], "motion": "真实 IP:port ↔ 10.0.2.2:20000-60000 改写；回程反向；MSS 选项保留", "evidence": ["vless-gateway.js:490-548,554-890"]},
+    {"object": "wss 隧道口/UUID 身份卡", "mapsTo": ["VlessTunnel", "TunnelManager", "buildVlessHeader", "switchToVless"], "motion": "每条 guest 连接一条 WSS；首消息 VLESS 头；空单元=EOF；重试 500ms→8s×6；不画 XOR/自定义加密", "evidence": ["vless-gateway.js:35-177,251-264,905-956"]},
+    {"object": "一根网线 + 两张纸条", "mapsTo": ["initP2p", "showLocalSdp", "connectToPeer", "makeToken/parseToken", "attachBridge", "connector"], "motion": "gzip(SDP) 纸条人工传递；DC 当网线；网关 ARP 过滤；帧指纹防回环", "evidence": ["webrtc-p2p.js:61-143,166-281", "origin/initramfs:bin/connector"]},
+    {"object": "带 1 秒沙漏的透明文件夹", "mapsTo": ["BrowserFS", "fileSystemDevice(tag hostfs,cache true)", "mount_host/umount_host"], "motion": "jsexec 选目录 → mount -t virtiofs → 每次 write 直写磁盘；沙漏仅元数据缓存 1s", "evidence": ["hostfs.js:370-399,564-612", "index.html:425", "vendor/linux/dist/virtio/fs.js:471-472"]},
+    {"object": "传达室小窗", "mapsTo": ["sw.js", "proxyToGuest", "index.html message listener"], "motion": "/http/80/ → postMessage → lwIP 连 guest → 整包 body 回传；10s/2s/30s 三层计时", "evidence": ["sw.js:27-154", "fetch-network.js:404-509", "index.html:283-336"]},
+    {"object": "门禁闸机/双封条", "mapsTo": ["coi-serviceworker.min.js"], "motion": "注册→自刷新→盖 COOP/COEP/CORP 章→隔离亮绿灯→WASM 启动；GET 进 cache-v1、导航清空", "evidence": ["coi-serviceworker.min.js:4-48", "index.html:142,338-343"]},
+    {"object": "页内学习交换机", "mapsTo": ["ethernetNetwork", "ethernetDevice"], "motion": "学习源 MAC→端口；未知/广播泛洪；guest NIC、网关、P2P 桥三端口", "evidence": ["vendor/linux/dist/virtio/net.js:31-74,103-170"]}
+  ],
+  "notExisting": ["XOR 加密", "Shadowsocks 插件", "STUN/TURN 服务器", "DHCP 服务器", "独立 DNS 进程", "hostfs 写缓存/脏页队列（终版）", "VLESS mux", "/dev/jsexec 设备（仅前身注释）", "真正的 curl（guest 为 wget 包装）"],
+  "openQuestions": [
+    "真实 VLESS 服务端（如 proxy.mayx.eu.org）的路径/UDP 支持/mux 配置；仓库无服务端与 UUID。",
+    "真实浏览器 forge TLS 与 busybox 1.38 wget 的完整握手（仅验证套件存在与证书生成）。",
+    "@tcpip/http 对 HEAD/204/304/1xx/Upgrade/pipelining 边界；反向代理明确不支持流式/SSE/WebSocket。",
+    "P2P 两机真实互通：mDNS 混淆、不同浏览器 CompressionStream/DC 互操作、AP 隔离。",
+    "COI SW 在子路径部署与 cache-v1 跨站点同源同名缓存冲突风险。",
+    "vendor/tcpip 的 lwIP 确切版本与 MEMP_NUM_TCP_PCB=256 仅来自注释，未反汇编核实。",
+    "VLESS 模式 + P2P 同时开启未实测；理论互不干扰（peer 流量目的 MAC 为 peer guest，不经网关端口）。"
+  ],
+  "docs": {
+    "README": {"lines": 1, "bytes": 129, "text": "# Mayx's Blog Terminal\n[Mayx's Blog](https://mabbs.github.io) Terminal, Powered by [tombl/linux](https://github.com/tombl/linux)."},
+    "LICENSE": {"lines": 24, "bytes": 1227, "type": "MIT", "copyright": "contributors", "identicalTo": "vendor/linux/LICENSE", "note": "沿用 @tombl/linux 模板文案；内核 vmlinux.wasm 为 GPL-2.0-only WITH Linux-syscall-note（vendor/linux/README.md）；各顶层 JS SPDX MIT"},
+    "nojekyll": {"bytes": 0, "note": "GitHub Pages 跳过 Jekyll，原样分发"}
+  },
+  "keySourceAnchors": {
+    "index": ["index.html:142", "index.html:162-168", "index.html:191-245", "index.html:283-336", "index.html:338-343", "index.html:383-411", "index.html:419-434"],
+    "fetch-network": ["fetch-network.js:32-48", "fetch-network.js:54-76", "fetch-network.js:78-109", "fetch-network.js:141-200", "fetch-network.js:210-354", "fetch-network.js:374-402", "fetch-network.js:413-509", "fetch-network.js:516-602", "fetch-network.js:622-770"],
+    "vless-gateway": ["vless-gateway.js:35-177", "vless-gateway.js:188-341", "vless-gateway.js:396-548", "vless-gateway.js:554-890", "vless-gateway.js:905-972"],
+    "webrtc-p2p": ["webrtc-p2p.js:61-143", "webrtc-p2p.js:166-281"],
+    "hostfs": ["hostfs.js:137-623", "hostfs.js:626-645"],
+    "sw": ["sw.js:27-154"],
+    "coi": ["coi-serviceworker.min.js:4-48"],
+    "vendor": ["vendor/linux/dist/virtio/net.js:31-170", "vendor/linux/dist/virtio/fs.js:459-476,1015-1016", "vendor/tcpip/dist/index.js:1400-1496,2120-2141", "vendor/tcpip-http/dist/index.js:11", "vendor/tcpip-wire.js:184,268,331,539", "vendor/forge/forge.js:14796-14830", "runtime.md §8"],
+    "guestScripts": ["origin/initramfs:init", "origin/initramfs:bin/jsexec", "origin/initramfs:bin/mount_host", "origin/initramfs:bin/umount_host", "origin/initramfs:bin/connector"]
+  }
+}

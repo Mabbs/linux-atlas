@@ -1,0 +1,10 @@
+# dependencies & build output (rebuilt by GitHub Actions)
+node_modules/
+dist/
+.work/
+*.log
+.DS_Store
+
+# Never publish the original upstream terminal/runtime from this repository.
+# "真实启动" is an external link to https://mabbs.github.io/linux/ instead.
+public/live/

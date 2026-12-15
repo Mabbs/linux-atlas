@@ -1,0 +1,30 @@
+{
+  "name": "mayx-linux-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MAYX//LINUX 桌面观测站 — an interactive three.js architecture atlas for Mayx's WASM Linux terminal",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.2.6",
+    "@fontsource-variable/space-grotesk": "^5.2.6",
+    "@fontsource/instrument-serif": "^5.2.6",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0"
+  },
+  "homepage": "https://mabbs.github.io/linux-atlas/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mabbs/linux-atlas.git"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

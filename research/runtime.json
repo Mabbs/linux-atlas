@@ -1,0 +1,1902 @@
+{
+  "schema": "mabbs-linux-atlas/runtime-summary@1",
+  "generated": "2026-12-15",
+  "analyst": "runtime-analyst",
+  "task": "task-2",
+  "source": {
+    "repo": "Mabbs/linux (mabbs-linux)",
+    "head": "37325d9 update",
+    "vendor_last_touched_commit": "10248de add vless",
+    "worktree_clean_at_analysis": true,
+    "cite_convention": "file:line relative to mabbs-linux/ repository root; wasm claims from direct Python parsing of the vendored binaries",
+    "out_of_scope_but_cross_referenced": [
+      "index.html",
+      "fetch-network.js",
+      "hostfs.js",
+      "vless-gateway.js",
+      "webrtc-p2p.js",
+      "initramfs.cpio",
+      "upstream tombl/linux GitHub repo"
+    ]
+  },
+  "summary": [
+    "vendor/linux/vmlinux.wasm is a real Linux 7.1.5 kernel built for a custom arch/wasm (clang/LLD 19.1.7, NOMMU, SMP, 64 KiB pages), 4,324,823 bytes; not an emulator.",
+    "@tombl/linux version 0.0.0-5220715e corresponds to upstream tombl/linux commit 5220715ed3f8d47cc11bdecaa009dde276d75221 (2026-08-09, 'wasm: replace squashfs with EROFS (#51)').",
+    "Kernel imports 33 functions (kernel 10, user 14, boot 2, virtio 6) plus shared env.memory; exports 8 (indirect table, trigger_irq_for_cpu, trigger_irq, boot, copy_siginfo, clear_siginfo, syscall, get_thread_area); 11,067 defined functions.",
+    "Main thread runs the boot CPU/kernel instance and boot(); additional vCPUs/kernel threads are Web Workers created by kernel.spawn_worker, each instantiating the same WebAssembly.Module over one shared WebAssembly.Memory.",
+    "Guest userspace is also WebAssembly: arch/wasm/kernel/binfmt_wasm.c loads \\0asm executables; allowed imports are only env.memory, linux.syscall, linux.get_thread_area, linux.copy_siginfo. initramfs /bin/busybox is a 1,230,518-byte wasm module importing exactly those.",
+    "virtio is a custom 'virtio,wasm' platform-bus transport described in the device tree, using packed virtqueues in shared memory; six devices: console(3), entropy(4), net(1), block(2), vsock(19), virtio-fs(26). Site wires console, entropy, ethernet and optional virtio-fs only; block and vsock are not instantiated.",
+    "tcpip/tcpip.wasm is lwIP compiled to WASI wasm (93,857 bytes, 17 imports, 31 exports); tcpip/dist/index.js bundles browser_wasi_shim + @tcpip/transport + @tcpip/wire + @tcpip/dns + tcpip and exports only createStack. It is the browser-side emulated internet stack, not inside the guest kernel.",
+    "forge.js is NOT vanilla node-forge: it is node-forge 1.4.0 bundled by esbuild plus a mabbs TLS 1.2 patch (584,581 bytes, 42 lib modules). Rebuilding every npm release 1.3.1-1.4.5 and diffing shows 1.4.0 is uniquely closest (17 hunks: 3 build dead-code differences + 14 TLS patch hunks, +111/-18 lines (net +93)). The patch implements what official node-forge still stubs: prf_sha256 (P_SHA256), SHA-256 handshake hash for TLS 1.2 Finished, hmac_sha256 record MAC, TLS_1_2 in SupportedVersions, corrected version negotiation, and adds TLS_RSA_WITH_AES_128_CBC_SHA256 (0x003C) and TLS_RSA_WITH_AES_256_CBC_SHA256 (0x003D); Chinese comments cite busybox 1.38 (CIPHER_ID1). Official npm 1.4.5 still only supports TLS 1.0/1.1 with two AES-CBC-SHA1 suites. Site usage: binary/PEM codecs, SHA-256, 2048-bit RSA self-signed cert per initial load by default, and TLS server handshake on raw TCP 443 followed by 301 redirect to the plaintext http:// proxy. Four suites offered (two new SHA256 first, then two original SHA1); no ECDHE/ECDSA, no AEAD, no TLS 1.3.",
+    "forge.js is node-forge (42 lib modules, 584,581 bytes), pure-JS RSA/X.509/TLS. The gateway uses it to generate a 2048-bit RSA self-signed cert and terminate TLS on raw TCP 443, then replies 301 to an http:// URL and hands off to the port-80 plaintext proxy.",
+    "xterm/dist.js bundles @xterm/xterm 5.5.0 + @xterm/addon-fit 0.10.0 + @xterm/addon-webgl 0.18.0 (561,010 bytes); used only for the page terminal, rendered through virtio-console.",
+    "vendor total: 42 files, 5,920,455 bytes."
+  ],
+  "artifacts": [
+    {
+      "path": "vendor/linux/vmlinux.wasm",
+      "bytes": 4324823,
+      "sha256": "331eb1e500fb6c9ab262e675a28693f0da11b4cec9abdda3ff12e0cd212cd427",
+      "kind": "wasm-kernel",
+      "identity": "Linux 7.1.5 arch/wasm 内核；banner: Linux version 7.1.5 (nixbld@localhost) (clang version 19.1.7, LLD 19.1.7) # SMP 1970-01-01 00:00:00 UTC",
+      "version": "7.1.5",
+      "version_confidence": "high"
+    },
+    {
+      "path": "vendor/linux/package.json",
+      "bytes": 798,
+      "sha256": "79c0e8e4f1354bb2713ce3059adad6a36ad68ec9946247022a06c93e0a47280c",
+      "kind": "metadata",
+      "identity": "@tombl/linux 0.0.0-5220715e 包元数据；上游 tombl/linux commit 5220715e",
+      "version": "0.0.0-5220715e",
+      "version_confidence": "high"
+    },
+    {
+      "path": "vendor/tcpip/tcpip.wasm",
+      "bytes": 93857,
+      "sha256": "100e5060d708cc0b54fed3eb48d7f155d3a4cf3e6708ade464605e8e5f94d9e5",
+      "kind": "wasm-stack",
+      "identity": "lwIP 编译的 WASI TCP/IP 协议栈（数据段含 lwip/src/core/*.c、lwipopts.h、LWIP_UINT32_MAX）",
+      "version": "unknown (lwIP; version not embedded)",
+      "version_confidence": "identity-high, version-unknown"
+    },
+    {
+      "path": "vendor/tcpip/dist/index.js",
+      "bytes": 73351,
+      "sha256": "59fa61b3469c9a40b9223b5ffd4673d445dc65b6833378a4d21fdb2c86c1f4f6",
+      "kind": "js-bundle",
+      "identity": "tcpip.js rollup 包：browser_wasi_shim + @tcpip/transport + @tcpip/wire + @tcpip/dns + tcpip；唯一导出 createStack",
+      "version": "unknown",
+      "version_confidence": "n/a"
+    },
+    {
+      "path": "vendor/tcpip-http/http_parser.wasm",
+      "bytes": 56324,
+      "sha256": "5350308c32f5adb70cc7e78711f2269ad99e698498000eb77f44b485bdb3c17b",
+      "kind": "wasm-parser",
+      "identity": "llhttp 编译的 HTTP/1.x 解析器（错误串 Expected HTTP/2 Connection Preface / Pause on CONNECT/Upgrade 等）；仅 4 个 env 回调导入",
+      "version": "unknown (llhttp; version not embedded)",
+      "version_confidence": "identity-high, version-unknown"
+    },
+    {
+      "path": "vendor/tcpip-http/dist/index.js",
+      "bytes": 25318,
+      "sha256": "5038e4e875183efc9f36a7a41f4c3ed31475b5f25985ca7ee4d1482163ad3e4f",
+      "kind": "js-bundle",
+      "identity": "llhttp WASM 绑定 + WHATWG HTTP 适配；唯一导出 createHttp(stackTransport,{parser?}) -> {fetch,serve}；单文件压缩",
+      "version": "unknown",
+      "version_confidence": "n/a"
+    },
+    {
+      "path": "vendor/tcpip-wire.js",
+      "bytes": 26474,
+      "sha256": "eeea37edb54350428b8e73ef47b5ed3f096dd15d58c763eb33f451f745a9a990",
+      "kind": "js-readable",
+      "identity": "tcpip.js/packages/wire/src 可读构建：Ethernet/ARP/IPv4/ICMP/TCP/UDP 报文的 parse/serialize + 少量 IPv6 地址工具；46 导出",
+      "version": "unknown",
+      "version_confidence": "n/a"
+    },
+    {
+      "path": "vendor/forge/forge.js",
+      "bytes": 584581,
+      "sha256": "f5eb0b1aff19c177790459babb31ad5f595a044f30d24509870a63b45d72f64c",
+      "kind": "js-bundle",
+      "identity": "node-forge 1.4.0 esbuild bundle PATCHED by mabbs with TLS 1.2 support: P_SHA256 PRF, SHA256 handshake hash, hmac_sha256 record MAC, TLS_1_2 in SupportedVersions, version negotiation fix, and two added AES-CBC-SHA256 suites (0x003C/0x003D); 42 node-forge/lib modules; ESM named export forge",
+      "version": "node-forge 1.4.0 base + mabbs TLS 1.2 patch (inferred by rebuilding npm releases; no version string in bundle)",
+      "version_confidence": "high (base inferred by esbuild rebuild diff; patch is code-level certain)"
+    },
+    {
+      "path": "vendor/xterm/dist.js",
+      "bytes": 561010,
+      "sha256": "48ee95fb8fc0e01fbb7fde15b08f48637d38a478f0e8f750baa402d73b791194",
+      "kind": "js-bundle",
+      "identity": "@xterm/xterm 5.5.0 + @xterm/addon-fit 0.10.0 + @xterm/addon-webgl 0.18.0 的 esbuild 合包；导出 Terminal/FitAddon/WebglAddon",
+      "version": "5.5.0 + 0.10.0 + 0.18.0",
+      "version_confidence": "high (inferred from CSS/module IDs/token skeleton)"
+    },
+    {
+      "path": "vendor/xterm/xterm.css",
+      "bytes": 5558,
+      "sha256": "adb301d19df6ae596f3175dd5f5e010887ffcbef5bdcaf6e5293d5d448b4436d",
+      "kind": "css",
+      "identity": "@xterm/xterm 5.5.0 的 css/xterm.css（仅缺末尾换行）",
+      "version": "5.5.0",
+      "version_confidence": "high (byte-identical)"
+    }
+  ],
+  "vendor_totals": {
+    "files": 42,
+    "bytes": 5920455,
+    "note": "all files under mabbs-linux/vendor; 10 key artifacts listed above; linux/dist contains 30 JS/d.ts files totalling 166,546 bytes"
+  },
+  "kernel": {
+    "package": {
+      "name": "@tombl/linux",
+      "version": "0.0.0-5220715e",
+      "homepage": "https://linux.tombl.dev/reference/linux/",
+      "type": "module",
+      "description": "Low-level Linux virtual machine and virtio device primitives for JavaScript.",
+      "license": "MIT AND (GPL-2.0-only WITH Linux-syscall-note)",
+      "repository": "git+https://github.com/tombl/linux.git directory=tools/wasm",
+      "exports": {
+        ".": "./dist/index.js",
+        "./bytes": "./dist/bytes.js"
+      },
+      "evidence": [
+        "vendor/linux/package.json:2-12",
+        "vendor/linux/package.json:20-29",
+        "vendor/linux/README.md",
+        "vendor/linux/LICENSE"
+      ]
+    },
+    "upstream": {
+      "repo": "https://github.com/tombl/linux",
+      "description": "Linux kernel for WebAssembly",
+      "default_branch": "wasm",
+      "commit": "5220715ed3f8d47cc11bdecaa009dde276d75221",
+      "author": "Thomas Stokes",
+      "date": "2026-08-09T10:58:50Z",
+      "subject": "wasm: replace squashfs with EROFS (#51)",
+      "check": "GitHub API /repos/tombl/linux/commits/5220715e and codeload tarball; npm registry versions list does NOT include 0.0.0-5220715e (has 0.0.0-394822d9, 0.0.0-5e846021, 0.0.0-b36416c7, 0.0.0)",
+      "upstream_source_crosscheck": {
+        "Makefile": "VERSION=7 PATCHLEVEL=1 SUBLEVEL=5",
+        "arch_wasm_Kconfig": "WASM def_bool y; MMU def_bool n; SMP def_bool y; HAVE_PAGE_SIZE_64KB; HZ default 100; NR_CPUS default 64 if SMP; OF/OF_EARLY_FLATTREE/OF_IRQ; LD_IS_WASMLD; ARCH_NO_PREEMPT; ARCH_NO_SWAP",
+        "arch_wasm_kernel_binfmt_wasm_c": "register_binfmt(&wasm_format); load_wasm_binary checks first 8 bytes \\0asm\\1\\0\\0\\0; WASM_EXEC_MAX_CHUNK_SIZE=SZ_256K; calls wasm_user_compile_begin/write/end; builds struct wasm_process_args and auxv for musl",
+        "arch_wasm_kernel_remote_vm_c": "comment: keep each userspace WebAssembly.Memory owned by its process worker; foreign access sends numeric request via shared kernel memory and asks owner worker to copy against its local user memory"
+      }
+    },
+    "banner": "Linux version 7.1.5 (nixbld@localhost) (clang version 19.1.7, LLD 19.1.7) # SMP 1970-01-01 00:00:00 UTC",
+    "banner_file_offset": 3468930,
+    "arch": {
+      "name": "wasm",
+      "bits": 32,
+      "mmu": false,
+      "smp": true,
+      "page_size_bytes": 65536,
+      "hz": 100,
+      "max_cpus": 64,
+      "device_tree": true,
+      "notes": "arch facts from upstream arch/wasm/Kconfig at commit 5220715e; vendored binary confirms 64 KiB pages via PAGE_SIZE=0x10000 and Linux 7.1.5 banner"
+    },
+    "wasm": {
+      "bytes": 4324823,
+      "sha256": "331eb1e500fb6c9ab262e675a28693f0da11b4cec9abdda3ff12e0cd212cd427",
+      "section_table": [
+        {
+          "id": 1,
+          "name": "type",
+          "offset": 11,
+          "bytes": 998
+        },
+        {
+          "id": 2,
+          "name": "import",
+          "offset": 1012,
+          "bytes": 695
+        },
+        {
+          "id": 3,
+          "name": "function",
+          "offset": 1710,
+          "bytes": 11069
+        },
+        {
+          "id": 4,
+          "name": "table",
+          "offset": 12781,
+          "bytes": 7
+        },
+        {
+          "id": 5,
+          "name": "memory",
+          "offset": null,
+          "bytes": 0,
+          "note": "no memory definition; imports env.memory only"
+        },
+        {
+          "id": 6,
+          "name": "global",
+          "offset": 12790,
+          "bytes": 24
+        },
+        {
+          "id": 7,
+          "name": "export",
+          "offset": 12817,
+          "bytes": 136
+        },
+        {
+          "id": 8,
+          "name": "start",
+          "offset": 12955,
+          "bytes": 1,
+          "start_function_index": 34
+        },
+        {
+          "id": 9,
+          "name": "element",
+          "offset": 12959,
+          "bytes": 10235
+        },
+        {
+          "id": 12,
+          "name": "datacount",
+          "offset": 23196,
+          "bytes": 2
+        },
+        {
+          "id": 10,
+          "name": "code",
+          "offset": 23203,
+          "bytes": 3285032
+        },
+        {
+          "id": 11,
+          "name": "data",
+          "offset": 3308239,
+          "bytes": 1015168
+        },
+        {
+          "id": 0,
+          "name": "custom:.linux.sections",
+          "offset": 4323410,
+          "bytes": 700,
+          "payload_bytes": 684
+        },
+        {
+          "id": 0,
+          "name": "custom:.linux.initramfs",
+          "offset": 4324113,
+          "bytes": 529,
+          "payload_bytes": 512
+        },
+        {
+          "id": 0,
+          "name": "custom:target_features",
+          "offset": 4324645,
+          "bytes": 178,
+          "payload_bytes": 162
+        }
+      ],
+      "defined_functions": 11067,
+      "start_function_index": 34,
+      "target_features": [
+        "atomics",
+        "mutable-globals",
+        "nontrapping-fptoint",
+        "simd128",
+        "bulk-memory",
+        "sign-ext",
+        "exception-handling",
+        "reference-types",
+        "multivalue",
+        "extended-const",
+        "bulk-memory-opt"
+      ],
+      "custom_sections": {
+        "linux.sections": {
+          "payload_bytes": 684,
+          "entries": 19,
+          "names": [
+            ".data..percpu",
+            ".data..percpu..shared_aligned",
+            ".init.setup",
+            "__param",
+            ".note.Linux",
+            ".initcallrootfs.init",
+            ".initcall1.init",
+            ".initcall4.init",
+            ".initcall6.init",
+            ".initcall7.init",
+            ".initcall2.init",
+            ".initcallearly.init",
+            ".initcall5.init",
+            ".initcall3.init",
+            ".con_initcall.init",
+            ".initcall3s.init",
+            ".initcall7s.init",
+            ".initcall0.init",
+            "__modver"
+          ],
+          "note": "JSON map name -> [offset,size]; read by index.js and placed into chosen.sections"
+        },
+        "linux.initramfs": {
+          "payload_bytes": 512,
+          "format": "cpio newc",
+          "entries": [
+            "dev/",
+            "dev/console",
+            "root/",
+            "TRAILER!!!"
+          ],
+          "note": "tiny built-in initramfs; not the external initcpio"
+        },
+        "target_features": {
+          "payload_bytes": 162,
+          "values": [
+            "atomics",
+            "mutable-globals",
+            "nontrapping-fptoint",
+            "simd128",
+            "bulk-memory",
+            "sign-ext",
+            "exception-handling",
+            "reference-types",
+            "multivalue",
+            "extended-const",
+            "bulk-memory-opt"
+          ]
+        }
+      },
+      "strings_evidence": [
+        "Linux version 7.1.5 (nixbld@localhost) (clang version 19.1.7, LLD 19.1.7) # SMP 1970-01-01 00:00:00 UTC",
+        "virtio_wasm.description=Platform bus driver for WebAssembly virtio devices",
+        "virtio_wasm.file=arch/wasm/drivers/virtio_wasm",
+        "virtio,wasm",
+        "host-id",
+        "virtio-device-id",
+        "wasm: failed to grow kernel memory from %lu to %lu pages",
+        "arch/wasm/kernel/binfmt_wasm.c",
+        "arch/wasm/kernel/remote_vm.c",
+        "arch/wasm/kernel/process.c",
+        "arch/wasm/mm/init.c",
+        "arch/wasm/kernel/smp.c",
+        "arch/wasm/kernel/setup.c",
+        "arch/wasm/kernel/time.c",
+        "arch/wasm/kernel/irq.c",
+        "arch/wasm/kernel/binfmt_wasm.c",
+        "arch/wasm/include/asm/processor.h"
+      ]
+    },
+    "memory": {
+      "import": {
+        "module": "env",
+        "name": "memory",
+        "address": "i32",
+        "shared": true,
+        "min_pages": 23,
+        "max_pages": 65536,
+        "flags": 3,
+        "min_bytes": 1507328,
+        "declared_max_bytes": 4294967296
+      },
+      "js_page_size": 65536,
+      "js_maximum_pages": 4096,
+      "js_maximum_bytes": 268435456,
+      "js_maximum_note": "index.js:44-46 keeps a comment for the original 0xffff (4 GiB-64 KiB) cap but sets KERNEL_MEMORY_MAXIMUM_PAGES=0x1000 (256 MiB); allocate_shared_memory halves the preferred maximum on RangeError down to initial pages",
+      "initial_pages_formula": "23 + ceil(initcpio.byteLength / 65536)",
+      "example_with_repo_initramfs": {
+        "initramfs_cpio_compressed_bytes": 571922,
+        "initcpio_pages": 9,
+        "initial_pages": 32,
+        "initial_bytes": 2097152
+      },
+      "initcpio_load_address": "23 * 65536 = 1507328",
+      "requirements": [
+        "page must be cross-origin isolated (window.crossOriginIsolated) because memory is shared",
+        "kernel memory must be exactly one imported shared memory32 named env.memory",
+        "user module memory must be exactly one imported shared memory with a maximum"
+      ],
+      "evidence": [
+        "vendor/linux/dist/index.js:24-27",
+        "vendor/linux/dist/index.js:43-55",
+        "vendor/linux/dist/index.js:148-154",
+        "vendor/linux/dist/wasm.js:17-38",
+        "vendor/linux/dist/wasm.js:47-64"
+      ]
+    },
+    "imports": {
+      "total": 33,
+      "counts": {
+        "kernel": 10,
+        "user": 14,
+        "boot": 2,
+        "virtio": 6,
+        "env": 1
+      },
+      "kernel": [
+        "breakpoint",
+        "return_address",
+        "boot_console_write",
+        "boot_console_close",
+        "get_now_nsec",
+        "halt_worker",
+        "spawn_worker",
+        "terminate_machine",
+        "get_stacktrace",
+        "run_on_main"
+      ],
+      "user": [
+        "compile_begin",
+        "compile_write",
+        "compile_end",
+        "instantiate",
+        "compile_abort",
+        "switch_entry",
+        "call",
+        "write",
+        "read",
+        "call_siginfo_handler",
+        "call_signal_handler",
+        "write_zeroes",
+        "futex_atomic_cmpxchg",
+        "futex_atomic_op"
+      ],
+      "boot": [
+        "get_initramfs",
+        "get_devicetree"
+      ],
+      "virtio": [
+        "setup",
+        "reset",
+        "enable_vring",
+        "notify",
+        "disable_vring",
+        "set_features"
+      ],
+      "env": [
+        "memory"
+      ],
+      "abi_detail": {
+        "kernel": [
+          {
+            "name": "breakpoint",
+            "kind": "func",
+            "sig": "type10"
+          },
+          {
+            "name": "return_address",
+            "kind": "func",
+            "sig": "type2"
+          },
+          {
+            "name": "boot_console_write",
+            "kind": "func",
+            "sig": "type4"
+          },
+          {
+            "name": "boot_console_close",
+            "kind": "func",
+            "sig": "type10"
+          },
+          {
+            "name": "get_now_nsec",
+            "kind": "func",
+            "sig": "type25"
+          },
+          {
+            "name": "halt_worker",
+            "kind": "func",
+            "sig": "type10"
+          },
+          {
+            "name": "spawn_worker",
+            "kind": "func",
+            "sig": "type7"
+          },
+          {
+            "name": "terminate_machine",
+            "kind": "func",
+            "sig": "type1"
+          },
+          {
+            "name": "get_stacktrace",
+            "kind": "func",
+            "sig": "type4"
+          },
+          {
+            "name": "run_on_main",
+            "kind": "func",
+            "sig": "type4"
+          }
+        ],
+        "user": [
+          {
+            "name": "compile_begin",
+            "kind": "func",
+            "sig": "type2"
+          },
+          {
+            "name": "compile_write",
+            "kind": "func",
+            "sig": "type3"
+          },
+          {
+            "name": "compile_end",
+            "kind": "func",
+            "sig": "type2"
+          },
+          {
+            "name": "instantiate",
+            "kind": "func",
+            "sig": "type1"
+          },
+          {
+            "name": "compile_abort",
+            "kind": "func",
+            "sig": "type10"
+          },
+          {
+            "name": "switch_entry",
+            "kind": "func",
+            "sig": "type4"
+          },
+          {
+            "name": "call",
+            "kind": "func",
+            "sig": "type10"
+          },
+          {
+            "name": "write",
+            "kind": "func",
+            "sig": "type3"
+          },
+          {
+            "name": "read",
+            "kind": "func",
+            "sig": "type3"
+          },
+          {
+            "name": "call_siginfo_handler",
+            "kind": "func",
+            "sig": "type3"
+          },
+          {
+            "name": "call_signal_handler",
+            "kind": "func",
+            "sig": "type4"
+          },
+          {
+            "name": "write_zeroes",
+            "kind": "func",
+            "sig": "type0"
+          },
+          {
+            "name": "futex_atomic_cmpxchg",
+            "kind": "func",
+            "sig": "type5"
+          },
+          {
+            "name": "futex_atomic_op",
+            "kind": "func",
+            "sig": "type5"
+          }
+        ],
+        "boot": [
+          {
+            "name": "get_initramfs",
+            "kind": "func",
+            "sig": "type0"
+          },
+          {
+            "name": "get_devicetree",
+            "kind": "func",
+            "sig": "type0"
+          }
+        ],
+        "virtio": [
+          {
+            "name": "setup",
+            "kind": "func",
+            "sig": "type9"
+          },
+          {
+            "name": "reset",
+            "kind": "func",
+            "sig": "type1"
+          },
+          {
+            "name": "enable_vring",
+            "kind": "func",
+            "sig": "type13"
+          },
+          {
+            "name": "notify",
+            "kind": "func",
+            "sig": "type4"
+          },
+          {
+            "name": "disable_vring",
+            "kind": "func",
+            "sig": "type4"
+          },
+          {
+            "name": "set_features",
+            "kind": "func",
+            "sig": "type21"
+          }
+        ],
+        "env": [
+          {
+            "name": "memory",
+            "kind": "memory",
+            "sig": "min=23 max=65536 flags=3"
+          }
+        ]
+      }
+    },
+    "exports": [
+      "__indirect_function_table",
+      "trigger_irq_for_cpu",
+      "trigger_irq",
+      "boot",
+      "copy_siginfo",
+      "clear_siginfo",
+      "syscall",
+      "get_thread_area"
+    ],
+    "export_detail": [
+      {
+        "name": "__indirect_function_table",
+        "kind": "table",
+        "index": 0
+      },
+      {
+        "name": "trigger_irq_for_cpu",
+        "kind": "func",
+        "index": 111
+      },
+      {
+        "name": "trigger_irq",
+        "kind": "func",
+        "index": 112
+      },
+      {
+        "name": "boot",
+        "kind": "func",
+        "index": 135
+      },
+      {
+        "name": "copy_siginfo",
+        "kind": "func",
+        "index": 139
+      },
+      {
+        "name": "clear_siginfo",
+        "kind": "func",
+        "index": 140
+      },
+      {
+        "name": "syscall",
+        "kind": "func",
+        "index": 145
+      },
+      {
+        "name": "get_thread_area",
+        "kind": "func",
+        "index": 146
+      }
+    ],
+    "termination_reason": {
+      "Clean": 0,
+      "Panic": 1,
+      "js_behavior": "Clean -> machine.closed resolves; Panic -> rejects with MachinePanicError('kernel panic')",
+      "evidence": "vendor/linux/dist/wasm.js:68-72; vendor/linux/dist/index.js:228-239"
+    },
+    "boot_flow": [
+      "resources: platform.load_wasm(vmlinux.wasm) -> bytes + WebAssembly.Module; read_wasm_memories(bytes) -> exactly one imported shared env.memory; customSections .linux.sections (JSON) + .linux.initramfs (512 B) (index.js:21-42)",
+      "allocate WebAssembly.Memory({initial: 23+ceil(initcpio/65536), maximum: min(preferred,4096), shared:true}) (index.js:148-154; wasm.js:17-38)",
+      "build devicetree object: chosen{rng-seed(64 random bytes), bootargs:'console=hvc0 '+cmdline, ncpus, linux,initrd-start/end, sections}; memory node; reserved-memory; virtioN nodes {compatible:'virtio,wasm',host-id,virtio-device-id,features,config} (index.js:155-197)",
+      "copy external initcpio to initcpio_addr=23*65536, add memory reservation, generate FDT version 17 (index.js:184-200; devicetree.js:39-137)",
+      "assemble imports: env.memory; boot.get_devicetree/get_initramfs write FDT/initramfs into wasm memory; kernel_imports({is_worker:false}); user.* unavailable; virtio_imports({memory,devices,on_error,trigger_irq}) (index.js:278-334)",
+      "instance = await WebAssembly.instantiate(vmlinux, imports) (start function runs automatically); instance.exports.boot(); return Machine{memory,bootConsole,closed,close} (index.js:335-343)"
+    ],
+    "worker_model": {
+      "main_thread": "instantiates vmlinux, calls boot(); handles boot console, spawn_worker, run_on_main, terminate_machine; all user.* imports unavailable (index.js:298-324)",
+      "workers": "kernel.spawn_worker -> platform.spawn_worker(name) -> new Worker(new URL('./worker.js', import.meta.url), {type:'module', name}); InitMessage carries {fn,arg,vmlinux:WebAssembly.Module,memory,user,user_copy_status} (index.js:204-274; platform.js:14-30; worker.js:413-427)",
+      "worker_start": "start(): optional fork user-memory copy, build user imports, instantiate vmlinux with memory + kernel/user imports (virtio.* unavailable), user.prepare(), call __indirect_function_table.get(fn)(arg); HALT_KERNEL means orderly halt (worker.js:301-411)",
+      "nested_worker": "worker spawn uses MessageChannel direct port + main forwards 'forwarded_init'; workaround for WebKit bug reclaiming shared Wasm memory across JS VMs (worker.js:346-373,413-425; index.js:204-221)",
+      "messages": [
+        "init",
+        "forwarded_init",
+        "spawn_worker",
+        "boot_console_write",
+        "boot_console_close",
+        "terminate_machine",
+        "run_on_main",
+        "worker_exit"
+      ],
+      "run_on_main": "main thread executes instance.exports.__indirect_function_table.get(fn>>>0)(arg) (index.js:240-243)",
+      "worker_exit": "main only removes worker from set, does not terminate() to avoid WebKit address-space reservation leak (index.js:244-250)"
+    },
+    "user_wasm": {
+      "binfmt": "arch/wasm/kernel/binfmt_wasm.c (upstream cross-check; path also embedded in vmlinux data)",
+      "allowed_imports": [
+        "env.memory(memory)",
+        "linux.syscall(function)",
+        "linux.get_thread_area(function)",
+        "linux.copy_siginfo(function)"
+      ],
+      "evidence": [
+        "vendor/linux/dist/wasm.js:3-12",
+        "vendor/linux/dist/worker.js:55-88",
+        "vendor/linux/dist/worker.js:99-189"
+      ],
+      "compile_pipeline": "kernel reads WASM bytes -> user.compile_begin(size) -> compile_write(kernel-memory buf, offset, len) -> compile_end(rlimit_pages): validate unique env.memory shared with maximum, new WebAssembly.Module, check allowed imports, allocate_shared_memory(min, min(max,rlimit)); errors -8 ENOEXEC, -12 ENOMEM, -22 EINVAL",
+      "execution": "instantiate(fresh_memory) creates WebAssembly.Instance with env.memory=user context memory and linux.syscall forwarding to kernel_instance.exports.syscall; call() runs _start (or switch_entry function for clone threads); HALT_USER when syscall replaces user instance (exec) so call() re-enters; signals via call_signal_handler/call_siginfo_handler; fault mem access via read/write/write_zeroes; futex via Atomics",
+      "fork_clone": "user_memory modes: 0 NONE, 1 SHARE, 2 COPY. Worker spawn_worker uses MessageChannel and for COPY a SharedArrayBuffer Int32 status + Atomics.wait/notify; main-thread spawn_worker asserts !copy_user_memory because no user context on main",
+      "site_evidence_busybox": {
+        "source": "initramfs.cpio (gzip, 571,922 -> 1,273,856 bytes) entry ./bin/busybox",
+        "bytes": 1230518,
+        "magic": "00 61 73 6d 01 00 00 00 (\\0asm\\1\\0\\0\\0)",
+        "imports": {
+          "env": [
+            "memory(min=135,max=65536,flags=3 shared)"
+          ],
+          "linux": [
+            "syscall",
+            "get_thread_area",
+            "copy_siginfo"
+          ]
+        },
+        "exports": [
+          "_start",
+          "__indirect_function_table"
+        ],
+        "note": "root file, cross-check only; confirms userspace WASM ABI"
+      }
+    },
+    "modules": [
+      {
+        "file": "dist/index.js",
+        "lines": 349,
+        "bytes": 14510,
+        "role": "spawnMachine, MachinePanicError, re-exports; resources, boot, worker mgmt"
+      },
+      {
+        "file": "dist/platform.js",
+        "lines": 78,
+        "bytes": 2985,
+        "role": "web vs node/deno platform seam: load_wasm, spawn_worker, worker_channel, quit"
+      },
+      {
+        "file": "dist/wasm.js",
+        "lines": 154,
+        "bytes": 6193,
+        "role": "shared memory alloc, memory_bytes, kernel_imports, termination reasons, user module import whitelist"
+      },
+      {
+        "file": "dist/worker.js",
+        "lines": 427,
+        "bytes": 17276,
+        "role": "worker kernel instance, user_imports (compile/instantiate/call/signal/memory/futex), spawn_worker"
+      },
+      {
+        "file": "dist/wasm_binary.js",
+        "lines": 218,
+        "bytes": 7036,
+        "role": "minimal wasm parser: imports + memory section only"
+      },
+      {
+        "file": "dist/devicetree.js",
+        "lines": 137,
+        "bytes": 5332,
+        "role": "FDT generator (v17, big-endian, magic 0xd00dfeed)"
+      },
+      {
+        "file": "dist/bytes.js",
+        "lines": 266,
+        "bytes": 7290,
+        "role": "Struct/FixedArray/Reader/Bytes/scalar types"
+      },
+      {
+        "file": "dist/util.js",
+        "lines": 8,
+        "bytes": 244,
+        "role": "assert/unreachable"
+      },
+      {
+        "file": "dist/virtio/core.js",
+        "lines": 378,
+        "bytes": 12972,
+        "role": "VirtioController, virtio_imports, packed virtqueues"
+      },
+      {
+        "file": "dist/virtio/console.js",
+        "lines": 125,
+        "bytes": 4813,
+        "role": "console device id 3"
+      },
+      {
+        "file": "dist/virtio/entropy.js",
+        "lines": 21,
+        "bytes": 817,
+        "role": "entropy device id 4"
+      },
+      {
+        "file": "dist/virtio/net.js",
+        "lines": 175,
+        "bytes": 6534,
+        "role": "virtio-net id 1 + ethernetNetwork learning switch"
+      },
+      {
+        "file": "dist/virtio/block.js",
+        "lines": 117,
+        "bytes": 4335,
+        "role": "virtio-blk id 2"
+      },
+      {
+        "file": "dist/virtio/vsock.js",
+        "lines": 348,
+        "bytes": 12220,
+        "role": "virtio-vsock id 19"
+      },
+      {
+        "file": "dist/virtio/fs.js",
+        "lines": 1017,
+        "bytes": 36404,
+        "role": "virtio-fs id 26, FUSE 7.45"
+      },
+      {
+        "file": "vmlinux.wasm",
+        "bytes": 4324823,
+        "role": "Linux 7.1.5 kernel wasm"
+      }
+    ]
+  },
+  "virtio": {
+    "transport": "custom 'virtio,wasm' platform-bus transport (device tree nodes virtioN), NOT PCI/MMIO",
+    "transport_features": {
+      "VERSION_1": "1<<32",
+      "INDIRECT_DESC": "1<<28",
+      "RING_PACKED": "1<<34"
+    },
+    "auto_features": "VERSION_1 | RING_PACKED | INDIRECT_DESC | device.features",
+    "queue_type": "packed virtqueue (split ring not implemented by JS side)",
+    "descriptor": {
+      "size_bytes": 16,
+      "layout": "addr:u64 LE, len:u32 LE, id:u16 LE, flags:u16 LE"
+    },
+    "flags": {
+      "NEXT": 1,
+      "WRITE": 2,
+      "INDIRECT": 4,
+      "AVAIL": 128,
+      "USED": 32768
+    },
+    "imports": [
+      "set_features(dev,features:bigint) asserts exact equality",
+      "setup(dev,config_irq,config_addr,config_len)",
+      "reset(dev)",
+      "enable_vring(dev,vq,size,desc_addr,irq)",
+      "disable_vring(dev,vq)",
+      "notify(dev,vq)"
+    ],
+    "irq": "JS calls guest export trigger_irq(irq); trigger_irq_for_cpu is also exported; queue releases coalesced per synchronous batch via queueMicrotask; config updates call raise_config -> trigger_irq(config_irq)",
+    "handler_contract": "one handler per queue; if a handler is running, new kicks only set pending and drain again after settle; handler may return Promise; errors go to on_error -> fail() shuts machine; handlers must not await guest activity",
+    "devices": [
+      {
+        "name": "console",
+        "virtio_id": 3,
+        "factory": "consoleDevice(input: ReadableStream|null, output: WritableStream|null)",
+        "file": "vendor/linux/dist/virtio/console.js",
+        "features": {
+          "SIZE": "1<<0"
+        },
+        "config": "columns:u16 LE, rows:u16 LE; default 80x24",
+        "queues": [
+          "q0 receive: host input -> guest RX buffers",
+          "q1 transmit: guest TX buffers -> host output"
+        ],
+        "api": "resize(columns,rows) -> updateConfig -> config IRQ -> guest SIGWINCH",
+        "site_used": true,
+        "evidence": "console.js:5-12,22-28,37-45,78-95,96-124; index.html:364-371"
+      },
+      {
+        "name": "entropy",
+        "virtio_id": 4,
+        "factory": "entropyDevice()",
+        "file": "vendor/linux/dist/virtio/entropy.js",
+        "features": {},
+        "config": "none",
+        "queues": [
+          "q0: fill all writable descriptors"
+        ],
+        "api": "none",
+        "site_used": true,
+        "notes": "copies to normal Uint8Array before crypto.getRandomValues because SAB-backed views are rejected",
+        "evidence": "entropy.js:4-20; index.html:421"
+      },
+      {
+        "name": "net",
+        "virtio_id": 1,
+        "factory": "ethernetDevice(network: EthernetNetwork,{macAddress?}) + ethernetNetwork()",
+        "file": "vendor/linux/dist/virtio/net.js",
+        "features": {
+          "VIRTIO_NET_F_MAC": "1<<5"
+        },
+        "config": "6-byte MAC (default random locally administered: first octet |0x02 &0xfe)",
+        "queues": [
+          "q0 receive: host frames -> guest RX buffers (prepend 12-byte virtio_net_hdr)",
+          "q1 transmit: guest buffers -> strip 12-byte header -> port.send(frame)"
+        ],
+        "api": "device.macAddress; network.addPort(receive) -> {send(frame),close()}; network.close(); MAX_PENDING_FRAMES=256 drop-oldest",
+        "site_used": true,
+        "evidence": "net.js:5-24,31-85,103-174; index.html:390,398-409,422"
+      },
+      {
+        "name": "block",
+        "virtio_id": 2,
+        "factory": "blockDevice(storage:{capacity,read,write?,flush?})",
+        "file": "vendor/linux/dist/virtio/block.js",
+        "features": {
+          "RO": "1<<5 (if no write)",
+          "FLUSH": "1<<9 (if flush)"
+        },
+        "config": "capacity:u64 LE in 512-byte sectors",
+        "queues": [
+          "q0 request: [16B header readonly][data...][1B status writable]"
+        ],
+        "api": "async read/write/flush; IN=0,OUT=1,FLUSH=4,GET_ID=8; status OK=0,IOERR=1,UNSUPP=2",
+        "site_used": false,
+        "notes": "GET_ID only console.log('GET_ID') and returns OK without writing an ID payload",
+        "evidence": "block.js:5-27,39-116"
+      },
+      {
+        "name": "vsock",
+        "virtio_id": 19,
+        "factory": "vsockDevice({guestCid=3n})",
+        "file": "vendor/linux/dist/virtio/vsock.js",
+        "features": {},
+        "config": "guest_cid:u64 LE default 3; host CID fixed 2",
+        "queues": [
+          "q0 RX",
+          "q1 TX",
+          "q2 event (no-op; host transport reset unsupported)"
+        ],
+        "api": "connect(port,{timeoutMs=5000}) -> Promise<VsockConnection{read(),readExactly(n),write(data),close()}>",
+        "site_used": false,
+        "notes": "stream only; header 44 bytes; ops REQUEST=1,RESPONSE=2,RST=3,SHUTDOWN=4,RW=5,CREDIT_UPDATE=6,CREDIT_REQUEST=7; buf_alloc 256 KiB, max payload 2048; host ephemeral ports 49152..65535",
+        "evidence": "vsock.js:5-36,47-166,171-347"
+      },
+      {
+        "name": "virtio-fs",
+        "virtio_id": 26,
+        "factory": "fileSystemDevice(filesystem: FS<TNode,THandle>, {tag, cache?})",
+        "file": "vendor/linux/dist/virtio/fs.js",
+        "features": {},
+        "config": "40 bytes: tag[36] UTF-8 (1..36 bytes) + num_request_queues u32 LE = 1",
+        "queues": [
+          "q0 hiprio: notify",
+          "q1 request: same notify handler"
+        ],
+        "api": "JS FS methods: lookup,getattr,setattr?,readlink?,symlink?,mkdir?,unlink?,rmdir?,rename?,open?,create?,read?,write?,flush?,fsync?,release?,opendir?,readdir?,releasedir?,access?,statfs?,destroy?; writable backend must implement flush+fsync",
+        "site_used": "optional (only when hostfs directory attached)",
+        "notes": "FUSE major 7 minor <=45; INIT max_write=1MiB max_readahead=1MiB max_pages=16 max_background=12 congestion_threshold=9 time_gran=1; supported flags ASYNC_READ|BIG_WRITES|AUTO_INVAL_DATA|MAX_PAGES|INIT_EXT; cache=true -> validity 1s else 0s; both keep guest data page cache; no direct I/O/DAX/writeback; open_flags=0 backing_id=-1; FUSE opcodes listed in fs.js:11-39",
+        "evidence": "fs.js:1-8,11-39,470-486,611-950,951-1016; index.html:425; hostfs.js:1-6,397-399"
+      }
+    ],
+    "site_used_devices": [
+      "consoleDevice",
+      "entropyDevice",
+      "ethernetDevice",
+      "fileSystemDevice(optional hostfs)"
+    ],
+    "not_wired_in_site": [
+      "blockDevice",
+      "vsockDevice"
+    ]
+  },
+  "tcpip": {
+    "artifacts": {
+      "wasm": "vendor/tcpip/tcpip.wasm",
+      "js": "vendor/tcpip/dist/index.js",
+      "wasm_bytes": 93857,
+      "wasm_sha256": "100e5060d708cc0b54fed3eb48d7f155d3a4cf3e6708ade464605e8e5f94d9e5",
+      "js_bytes": 73351,
+      "js_sha256": "59fa61b3469c9a40b9223b5ffd4673d445dc65b6833378a4d21fdb2c86c1f4f6",
+      "js_lines": 2176
+    },
+    "identity": {
+      "protocol_stack": "lwIP (C, compiled to WASI wasm)",
+      "evidence_strings": [
+        "lwip/src/core/raw.c",
+        "lwip/src/core/tcp_out.c",
+        "lwip/src/core/tcp_in.c",
+        "lwip/src/core/tcp.c",
+        "lwip/src/core/ipv4/ip4.c",
+        "lwip/src/core/ipv4/ip4_frag.c",
+        "lwip/src/core/ipv4/icmp.c",
+        "lwip/src/core/ipv4/etharp.c",
+        "lwip/src/core/udp.c",
+        "lwip/src/core/pbuf.c",
+        "lwip/src/core/mem.c",
+        "lwip/src/core/netif.c",
+        "lwip/src/core/timeouts.c",
+        "lwip/src/netif/ethernet.c",
+        "lwip/src/netif/bridgeif.c",
+        "lwip/src/netif/bridgeif_fdb.c",
+        "Increase LWIP_NUM_NETIF_CLIENT_DATA in lwipopts.h",
+        "LWIP_UINT32_MAX"
+      ],
+      "not_smoltcp": true,
+      "version": "not embedded; unknown",
+      "defined_functions": 286,
+      "wasm_memory": {
+        "defined": true,
+        "min_pages": 3,
+        "max_pages": null,
+        "min_bytes": 196608
+      }
+    },
+    "wasm_imports": {
+      "total": 17,
+      "env": [
+        "register_loopback_interface",
+        "receive_packet",
+        "register_tun_interface",
+        "receive_frame",
+        "register_tap_interface",
+        "closed_tcp_connection",
+        "receive_tcp_chunk",
+        "sent_tcp_chunk",
+        "accept_tcp_connection",
+        "connected_tcp_connection",
+        "receive_udp_datagram",
+        "receive_icmp_echo_reply"
+      ],
+      "wasi_snapshot_preview1": [
+        "clock_time_get",
+        "fd_close",
+        "fd_fdstat_get",
+        "fd_seek",
+        "fd_write"
+      ]
+    },
+    "wasm_exports": [
+      "memory",
+      "_initialize",
+      "get_interface_mac_address",
+      "get_interface_ip4_address",
+      "get_interface_ip4_netmask",
+      "process_queued_packets",
+      "process_timeouts",
+      "create_loopback_interface",
+      "malloc",
+      "remove_loopback_interface",
+      "free",
+      "create_tun_interface",
+      "remove_tun_interface",
+      "send_tun_interface",
+      "create_tap_interface",
+      "remove_tap_interface",
+      "send_tap_interface",
+      "create_bridge_interface",
+      "remove_bridge_interface",
+      "update_tcp_receive_buffer",
+      "send_tcp_chunk",
+      "close_tcp_connection",
+      "shutdown_tcp_connection_write",
+      "create_tcp_listener",
+      "create_tcp_connection",
+      "send_udp_datagram",
+      "close_udp_socket",
+      "open_udp_socket",
+      "open_icmp_socket",
+      "close_icmp_socket",
+      "send_icmp_echo_request"
+    ],
+    "wasm_export_count": 31,
+    "js_bundle_sources": {
+      "1-35": "tcpip/dist/chunk-T54CGJHW.js",
+      "36-958": "@bjorn3/browser_wasi_shim (wasi_defs,debug,wasi,fd,fs_mem)",
+      "959-975": "@tcpip/transport",
+      "976-1082": "@tcpip/wire",
+      "1083-1303": "@tcpip/dns",
+      "1304-2176": "tcpip (interfaces, tcp, udp, ping, stack, createStack)"
+    },
+    "exports": {
+      "createStack": "async function createStack(options={}) -> Promise<Stack> (awaits stack.ready)"
+    },
+    "options": {
+      "initializeLoopback": true,
+      "initializeLoopback_default": true,
+      "nameServer": {
+        "default": {
+          "ip": "127.0.0.1",
+          "port": 53
+        }
+      }
+    },
+    "api": {
+      "ready": "Promise<void>",
+      "tcp.listen({host?,port})": "Promise<Listener>; async iterable of Connection",
+      "tcp.connect({host,port})": "Promise<Connection>",
+      "connection": "{readable: ReadableStream<Uint8Array>, writable: WritableStream<Uint8Array>, close(), [Symbol.asyncIterator]()}; writable.close() = half-close write; readable HWM 1448 bytes",
+      "udp.open({host?,port?})": "Promise<UdpSocket>; readable yields {host,port,data}; writable accepts {host,port,data}; close(); async iterable",
+      "ping.createSession({host,timeout=1000})": "Promise<PingSession>; ping(payload?,{payload?,timeout?}) -> {host,identifier,sequenceNumber,payload,roundTripTime}; close()",
+      "interfaces.createLoopback({ip?})": "Promise<LoopbackInterface{type:'loopback',ip,netmask}>",
+      "interfaces.createTap({ip?,mac?})": "Promise<TapInterface{type:'tap',readable,writable,listen(),[Symbol.asyncIterator]()}>",
+      "interfaces.createBridge({ip?,mac?,ports:[tap...]})": "Promise<BridgeInterface{type:'bridge',mac,ip,netmask}>",
+      "interfaces.remove(iface)": "Promise<void>",
+      "aliases": [
+        "createLoopbackInterface",
+        "createTunInterface",
+        "createTapInterface",
+        "createBridgeInterface",
+        "removeInterface",
+        "listenTcp",
+        "connectTcp",
+        "openUdp",
+        "createPingSession"
+      ],
+      "interfaces.createTun({ip?})": "Promise<TunInterface{type:'tun',readable,writable,listen(),[Symbol.asyncIterator]()}>"
+    },
+    "runtime": {
+      "wasm_load": "fetch(new URL('../tcpip.wasm', import.meta.url)) (Node: fs.createReadStream + Readable.toWeb); instantiateStreaming with wasi_snapshot_preview1 + merged env imports from loopback/tun/tap/bridge/tcp/udp/ping modules",
+      "wasi": "browser_wasi_shim WASI([], [], [OpenFile(new File([])), ConsoleStdout.lineBuffered(log), ConsoleStdout.lineBuffered(warn)]); wasi.initialize(instance)",
+      "timer": "setInterval(() => { exports.process_queued_packets(); exports.process_timeouts(); }, 100) ms; no worker, runs on calling thread",
+      "memory_boundary": "tcpip.wasm memory is its own non-shared memory (initial 3 pages); JS copies via malloc + Uint8Array views (copyToMemory/copyFromMemory); smartMalloc Number wrapper auto-free",
+      "error_codes": "lwIP err_t: ERR_OK=0, ERR_MEM=-1, ERR_BUF=-2, ERR_TIMEOUT=-3, ERR_RTE=-4, ERR_INPROGRESS=-5, ERR_VAL=-6, ERR_WOULDBLOCK=-7, ERR_USE=-8, ERR_ALREADY=-9, ERR_ISCONN=-10, ERR_CONN=-11, ERR_IF=-12, ERR_ABRT=-13, ERR_RST=-14, ERR_CLSD=-15, ERR_ARG=-16 (index.js:1398)",
+      "dns": "JS client class g uses the stack's own UDP sockets; default nameServer 127.0.0.1:53; lookup(host) -> A record IPv4; reverse(ip) -> PTR; host args try IPv4 literal first then DNS lookup; no DoH/DoT inside tcpip",
+      "tcp_flow": "accept_tcp_connection/connected_tcp_connection/closed_tcp_connection/receive_tcp_chunk/sent_tcp_chunk callbacks; partial send_tcp_chunk waits for sent_tcp_chunk; readable HWM 1448; update_tcp_receive_buffer flow control; half-close via shutdown_tcp_connection_write",
+      "udp_flow": "receive_udp_datagram(handle, srcIpPtr, srcPort, dataPtr, dataLen) -> {host,port,data}; send_udp_datagram(socket, hostPtr, port, dataPtr, len)",
+      "icmp_flow": "open_icmp_socket; send_icmp_echo_request(socket, hostPtr, identifier, sequence, payloadPtr, len); receive_icmp_echo_reply matches host:id:seq, checks payload, records RTT. WASM exports close_icmp_socket but JS binding never calls it; session.close() only clears JS waiters/timeouts.",
+      "tap_flow": "register_tap_interface(e) -> JS TapInterface; receive_frame(e,ptr,len) copies frame out then microtask enqueue into readable; writable write -> send_tap_interface(e,ptr,len)",
+      "tun_flow": "register_tun_interface; receive_packet/send_tun_interface raw IP packets",
+      "bridge": "create_bridge_interface(macPtr,ipPtr,netmaskPtr,portsU32Ptr,ports.length) bridging tap ports via lwIP bridgeif",
+      "loopback": "register_loopback_interface -> LoopbackInterface; injected automatically with 127.0.0.1/8 when initializeLoopback !== false"
+    },
+    "site_integration": {
+      "stack_create": "fetch-network.js:647 await createStack()",
+      "taps": [
+        "fetch-network.js:649-652 tapA {ip: gatewayIp+'/24', mac: gatewayMac}",
+        "fetch-network.js:653-656 tapB {ip: syntheticIp+'/24'}"
+      ],
+      "ethernet": "fetch-network.js:659-694 addPort to ethernetNetwork; filters dst MAC == gateway or broadcast, learns guest source IPv4, optional VLESS intercept, writes frames to tapA; fetch-network.js:697-707 tapA/tapB readable -> port.send",
+      "http": "fetch-network.js:722 createHttp(stack.tcp); :725 http.serve({port:80}, proxyHandler); :726 http.serve({host:gatewayIp,port:execPort(default 20728)}, execHandler); :723 gw._http reused for proxyToGuest",
+      "tls": "fetch-network.js:729 stack.tcp.listen({port:443}); :730 acceptLoop -> serveTlsConn -> forge TLS -> 301 http:// redirect",
+      "dns": "fetch-network.js:374 startDnsServer(gw,stack) on UDP; :746-750; A synthetic, others DoH; VLESS mode all DoH",
+      "defaults": "gatewayIp 10.0.2.2; gatewayMac default 52:55:0a:00:02:02 but index.html passes randomized 02:xx; syntheticIp 203.0.113.1; guestIp 10.0.2.15; execPort 20728; forceHttps true; dnsPort 53",
+      "vless": "vless-gateway.js:7 imports tcpip-wire parseIPv4Packet/parseTcpSegment/parseUdpDatagram/serializeIPv4PseudoHeader; LwipNat comment at :344 replaces hand-written NAT state machine with lwIP"
+    }
+  },
+  "tcpip_http": {
+    "artifacts": {
+      "wasm": "vendor/tcpip-http/http_parser.wasm",
+      "js": "vendor/tcpip-http/dist/index.js",
+      "wasm_bytes": 56324,
+      "wasm_sha256": "5350308c32f5adb70cc7e78711f2269ad99e698498000eb77f44b485bdb3c17b",
+      "js_bytes": 25318,
+      "js_sha256": "5038e4e875183efc9f36a7a41f4c3ed31475b5f25985ca7ee4d1482163ad3e4f",
+      "js_lines": 12
+    },
+    "identity": {
+      "parser": "llhttp (Node.js HTTP parser) compiled to WASM",
+      "evidence_strings": [
+        "Expected HTTP/2 Connection Preface",
+        "Expected HTTP/, RTSP/ or ICE/",
+        "Span callback error in on_version",
+        "Pause on CONNECT/Upgrade",
+        "Invalid method for HTTP/x.x request",
+        "Invalid header token",
+        "Duplicate Content-Length",
+        "Transfer-Encoding can't be present with Content-Length",
+        "on_message_begin pause"
+      ],
+      "version": "not embedded; unknown",
+      "defined_functions": 77,
+      "wasm_memory": {
+        "defined": true,
+        "min_pages": 2,
+        "max_pages": null,
+        "min_bytes": 131072
+      }
+    },
+    "wasm_imports": {
+      "total": 4,
+      "env": [
+        "parsed_http_headers",
+        "parsed_http_body",
+        "completed_http_message",
+        "failed_http_parse"
+      ],
+      "wasi_snapshot_preview1": []
+    },
+    "wasm_exports": [
+      "memory",
+      "_initialize",
+      "create_http_parser",
+      "execute_http_parser",
+      "finish_http_parser",
+      "free_http_parser",
+      "free",
+      "malloc"
+    ],
+    "exports": {
+      "createHttp": "async function createHttp(tcpTransport, {parser?}={}) -> {fetch(input,init?), serve(options|handler, handler?)}"
+    },
+    "symbol_offsets": {
+      "function Q(": 0,
+      "var x=class": 65,
+      "function te(": 4062,
+      "function re(": 4310,
+      "async function Ue(": 5351,
+      "function se(": 5591,
+      "async function Pe(": 6579,
+      "async function ne(": 7388,
+      "var ue=0": 22640,
+      "function qt(": 25129,
+      "createHttp": 25306
+    },
+    "wrapper_classes": {
+      "x": "message-level parser handle: createParser/executeParser/finishParser/freeParser + nextMessage() queue; builds {type,method,url|statusCode,statusText,httpMajor,httpMinor,headers:Headers,body:ReadableStream,shouldKeepAlive,upgrade}",
+      "V": "llhttp wasm loader; imports.env 4 callbacks; parses header args and NUL-separated name:value headers; decode strings from wasm memory; calls parser callbacks; WASI shim copied in bundle but parser.wasm has no WASI imports"
+    },
+    "parser_callback_abi": {
+      "parsed_http_headers": "(handle, parserType, methodPtr, methodLen, urlPtr, urlLen, statusCode, statusTextPtr, statusTextLen, httpMajor, httpMinor, headersPtr, headersLen, shouldKeepAlive, upgrade); parserType 0=request,1=response; shouldKeepAlive = arg===1; upgrade = arg===1",
+      "parsed_http_body": "(handle, ptr, len) -> copy bytes from wasm memory -> enqueue body stream",
+      "completed_http_message": "(handle) -> body.close(), release parser",
+      "failed_http_parse": "(handle, code, msgPtr) -> error(new Error('http parse failed with code <code>: <msg>'))"
+    },
+    "fetch_behavior": {
+      "protocol": "http: only; https: etc -> TypeError('unsupported protocol: ...')",
+      "default_port": 80,
+      "request_serialization": "`${method} ${pathname}${search} HTTP/1.1`; adds host from URL if absent, connection: close if absent; with body adds content-length if known or transfer-encoding: chunked; chunk framing hex\\r\\n<data>\\r\\n + 0\\r\\n\\r\\n; streaming body supported",
+      "response": "llhttp parses status line/headers/body; returns WHATWG Response; body is ReadableStream wrapping parser body; HEAD and status 204/205/304/1xx -> null body and close TCP; cancel closes TCP",
+      "connection": "one TCP connect per fetch; no pooling; closes on no-body statuses; streaming body close on completion"
+    },
+    "serve_behavior": {
+      "options": "default port 80; options {port,host?}; handler overloads serve(handler), serve({handler,...options}), serve(options, handler); missing handler -> TypeError; requires transport.listen",
+      "request": "per connection new llhttp request parser; feeds chunks; builds Request URL 'http://'+(host header??'localhost')+parsedPath; GET/HEAD no body; other methods stream body with duplex:'half' if browser supports streaming Request, else buffers to ArrayBuffer; calls handler(request)",
+      "response": "serializes HTTP/1.1 status line with statusText or built-in map; adds connection: close if absent; adds transfer-encoding: chunked when body and no content-length/transfer-encoding; streams body with chunked framing; omits body for HEAD/204/205/304/1xx; closes connection after response",
+      "close": "serve().close() sets closed flag only; subsequent accepted connections are closed; does not itself close underlying listener",
+      "status_text_map": "200 OK,201 Created,202 Accepted,203 Non-Authoritative Information,204 No Content,205 Reset Content,206 Partial Content,300 Multiple Choices,301 Moved Permanently,302 Found,303 See Other,304 Not Modified,307 Temporary Redirect,308 Permanent Redirect,400 Bad Request,401 Unauthorized,403 Forbidden,404 Not Found,405 Method Not Allowed,408 Request Timeout,409 Conflict,410 Gone,413 Content Too Large,414 URI Too Long,415 Unsupported Media Type,418 I'm a Teapot,422 Unprocessable Content,425 Too Early,429 Too Many Requests,500 Internal Server Error,501 Not Implemented,502 Bad Gateway,503 Service Unavailable,504 Gateway Timeout"
+    },
+    "not_supported": [
+      "HTTPS/TLS",
+      "HTTP/2",
+      "HTTP/3",
+      "WebSocket upgrade/CONNECT tunneling",
+      "proxy forwarding logic",
+      "connection reuse/pooling",
+      "Expect: 100-continue"
+    ],
+    "wasm_imports_note": "Only 4 env imports. The JS bundle still instantiates with a wasi_snapshot_preview1 object and calls _initialize, but http_parser.wasm imports no WASI functions.",
+    "site_integration": "fetch-network.js:722-726: createHttp(stack.tcp); serve port 80 plaintext proxy; serve host gatewayIp:20728 execHandler; fetch reused for reverse proxy browser -> guest. HTTPS 443 handled separately by forge TLS + 301, not by tcpip-http."
+  },
+  "tcpip_wire": {
+    "file": "vendor/tcpip-wire.js",
+    "bytes": 26474,
+    "sha256": "eeea37edb54350428b8e73ef47b5ed3f096dd15d58c763eb33f451f745a9a990",
+    "lines": 910,
+    "format": "readable (unminified) bundle of tcpip.js/packages/wire/src/*.ts",
+    "sections": {
+      "util.ts": 1,
+      "icmp.ts": 48,
+      "tcp.ts": 182,
+      "udp.ts": 266,
+      "ipv4.ts": 329,
+      "ethernet.ts": 575,
+      "arp.ts": 688,
+      "ipv6.ts": 775,
+      "exports": 863
+    },
+    "exports_count": 46,
+    "exports": [
+      "ICMP_ECHO_HEADER_LENGTH",
+      "IPV4_HEADER_LENGTH",
+      "TCP_HEADER_MIN_LENGTH",
+      "UDP_HEADER_LENGTH",
+      "calculateChecksum",
+      "compressIPv6",
+      "expandIPv6",
+      "generateMacAddress",
+      "generateNetmask",
+      "getPrefixLength",
+      "parseArpMessage",
+      "parseEthernetFrame",
+      "parseEthernetType",
+      "parseHardwareType",
+      "parseHex",
+      "parseIPv4Address",
+      "parseIPv4Packet",
+      "parseIPv4Protocol",
+      "parseIPv6Address",
+      "parseIcmpCode",
+      "parseIcmpMessage",
+      "parseIcmpType",
+      "parseMacAddress",
+      "parseOpcode",
+      "parseProtocolType",
+      "parseTcpSegment",
+      "parseUdpDatagram",
+      "parseUint",
+      "serializeArpMessage",
+      "serializeEthernetFrame",
+      "serializeEthernetType",
+      "serializeHardwareType",
+      "serializeIPv4Address",
+      "serializeIPv4Cidr",
+      "serializeIPv4Packet",
+      "serializeIPv4Protocol",
+      "serializeIPv4PseudoHeader",
+      "serializeIPv6Address",
+      "serializeIcmpCode",
+      "serializeIcmpMessage",
+      "serializeIcmpType",
+      "serializeMacAddress",
+      "serializeOpcode",
+      "serializeProtocolType",
+      "serializeTcpSegment",
+      "serializeUdpDatagram"
+    ],
+    "constants": {
+      "ICMP_ECHO_HEADER_LENGTH": 8,
+      "IPV4_HEADER_LENGTH": 20,
+      "TCP_HEADER_MIN_LENGTH": 20,
+      "UDP_HEADER_LENGTH": 8
+    },
+    "capabilities": "parse/serialize Ethernet, ARP, IPv4, ICMP, TCP, UDP; checksum helpers; IPv4 CIDR/netmask helpers; IPv6 address compression/expansion/parse/serialize only (no IPv6 packet parser)",
+    "site_usage": "only vless-gateway.js:7 imports parseIPv4Packet, parseTcpSegment, parseUdpDatagram, serializeIPv4PseudoHeader for JS-side NAT/VLESS interception; not used by lwIP stack (lwIP is a full stack); tcpip/dist bundle contains its own minified @tcpip/wire helpers separately"
+  },
+  "forge": {
+    "file": "vendor/forge/forge.js",
+    "bytes": 584581,
+    "sha256": "f5eb0b1aff19c177790459babb31ad5f595a044f30d24509870a63b45d72f64c",
+    "lines": 17961,
+    "identity": "node-forge 1.4.0 (npm) full core library bundled by esbuild, then locally patched by mabbs to add TLS 1.2 support; pure JavaScript crypto/PKI/TLS; not WebCrypto, not OpenSSL, not vanilla node-forge",
+    "evidence": [
+      "header esbuild __commonJS wrappers with // node_modules/node-forge/lib/*.js",
+      "42 module comment markers",
+      "tail // forge-entry.js: __toESM(require_lib()); export { export_forge as forge }",
+      "file set equals node-forge 1.4.0 lib minus network/worker-only files (form.js,http.js,index.all.js,prime.worker.js,socket.js,tlssocket.js,xhr.js)",
+      "rebuild comparison: npm node-forge versions 1.3.1,1.3.2,1.3.3,1.4.0,1.4.1,1.4.2,1.4.3,1.4.4,1.4.5 bundled with esbuild --bundle --format=esm --platform=browser and same banner, module paths normalized, diffed against vendor: changed-line counts ~425/193/192/137/455/456/969/993/1198; 1.4.0 is uniquely closest",
+      "vendor vs rebuilt 1.4.0: 17 hunks = 3 Node-dead-code build differences (util.nextTick -> if(false), util.isNodejs=false, process.versions -> (void 0).versions) + 14 TLS patch hunks (+111/-18 lines (net +93)) in tls.js and aesCipherSuites.js",
+      "Chinese comments in forge.js:14796-14797 and 14814 cite busybox 1.38; official node-forge 1.4.0/1.4.5 lib/tls.js prf_sha256 is an empty FIXME and SupportedVersions only has TLS_1_1/TLS_1_0"
+    ],
+    "exports": {
+      "forge": "default node-forge object"
+    },
+    "modules": [
+      "forge.js",
+      "baseN.js",
+      "util.js",
+      "cipher.js",
+      "cipherModes.js",
+      "aes.js",
+      "oids.js",
+      "asn1.js",
+      "md.js",
+      "hmac.js",
+      "md5.js",
+      "pem.js",
+      "des.js",
+      "pbkdf2.js",
+      "sha256.js",
+      "prng.js",
+      "random.js",
+      "rc2.js",
+      "jsbn.js",
+      "sha1.js",
+      "pkcs1.js",
+      "prime.js",
+      "rsa.js",
+      "pbe.js",
+      "pkcs7asn1.js",
+      "mgf1.js",
+      "mgf.js",
+      "pss.js",
+      "x509.js",
+      "pkcs12.js",
+      "pki.js",
+      "tls.js",
+      "aesCipherSuites.js",
+      "sha512.js",
+      "asn1-validator.js",
+      "ed25519.js",
+      "kem.js",
+      "log.js",
+      "md.all.js",
+      "pkcs7.js",
+      "ssh.js",
+      "index.js"
+    ],
+    "module_count": 42,
+    "version": "node-forge 1.4.0 base + mabbs TLS 1.2 patch (inferred by rebuild; no version string embedded)",
+    "capabilities": [
+      "RSA keygen/sign/verify (jsbn big integers)",
+      "X.509 certificate create/sign/parse, CSR, PEM",
+      "ASN.1, PKCS#1/#7/#12, PBE, PBKDF2, PSS, MGF1",
+      "AES, DES, RC2, cipher modes",
+      "MD5, SHA-1, SHA-256, SHA-384/512, HMAC",
+      "Ed25519, KEM, SSH helpers",
+      "TLS state machine pure JS: official 1.4.0 base supports TLS 1.0/1.1 + AES-CBC-SHA1; this patched copy adds TLS 1.2 server support with AES-CBC-SHA256 suites",
+      "random/PRNG utilities"
+    ],
+    "site_usage": {
+      "import": "fetch-network.js:9 import { forge } from './vendor/forge/forge.js'",
+      "binary_codec": "fetch-network.js:19-22 forge.util.binary.raw.encode/decode used for TLS byte-string translation; :574-591 callbacks",
+      "pem_helpers": "fetch-network.js:25-29 forge.pki.certificateToPem/privateKeyToPem",
+      "cert_generation": "fetch-network.js:32-48 generateTlsCert(): forge.pki.rsa.generateKeyPair({bits:2048}); createCertificate(); serialNumber '01'; validity now..+20y; subject=issuer commonName='fetch-gateway'; sign(privateKey, forge.md.sha256.create()); returns PEM cert/key. Called at gateway init when no tlsCert/tlsKey supplied (:623-625)",
+      "tls_termination": "fetch-network.js:512-602 serveTlsConn(): forge.tls.createConnection({server:true,getCertificate,getPrivateKey,cipherSuites:[TLS_RSA_WITH_AES_256_CBC_SHA256,TLS_RSA_WITH_AES_128_CBC_SHA256,TLS_RSA_WITH_AES_256_CBC_SHA,TLS_RSA_WITH_AES_128_CBC_SHA],verifyClient:false,connected,tlsDataReady,dataReady,closed,error}); first two are the patched SHA256 suites, last two upstream SHA1 suites; reads decrypted HTTP request headers; sendRedirect() prepares 301 Moved Permanently with Location 'http://'+host+path, Content-Length:0, Connection:close, then closes; no ECDHE/AEAD/TLS1.3",
+      "listener": "fetch-network.js:729-730 stack.tcp.listen({port:443}) -> acceptLoop -> serveTlsConn",
+      "not_used_for": "upstream HTTPS requests (browser fetch does those); not guest kernel TLS; not HTTP parsing"
+    },
+    "base_version": "node-forge 1.4.0",
+    "version_confidence": "high for base 1.4.0 (rebuild diff); patch contents are directly read from code",
+    "rebuild_diff": {
+      "method": "esbuild --bundle --format=esm --platform=browser with banner 'var self = ...; var window = ...;', dependency installed as node_modules/node-forge",
+      "changed_lines_by_npm_version": {
+        "1.3.1": 425,
+        "1.3.2": 193,
+        "1.3.3": 192,
+        "1.4.0": 137,
+        "1.4.1": 455,
+        "1.4.2": 456,
+        "1.4.3": 969,
+        "1.4.4": 993,
+        "1.4.5": 1198
+      },
+      "vendor_vs_1.4.0_hunks": 17,
+      "build_only_hunks": 3,
+      "tls_patch_hunks": 14,
+      "tls_patch_added_lines": 111,
+      "tls_patch_removed_lines": 18,
+      "tls_patch_net_added_lines": 93,
+      "build_only_added_lines": 4,
+      "build_only_removed_lines": 4,
+      "total_changed_lines": 137,
+      "note": "changed_lines_by_npm_version counts < and > lines after normalizing module paths; vendor vs 1.4.0 has 17 hunks: 3 build-only (+4/-4), 14 TLS patch (+111/-18, net +93), total +115/-22 = 137"
+    },
+    "patch": {
+      "summary": "mabbs local patch turning node-forge 1.4.0 into a TLS 1.2-capable server (P_SHA256 PRF, SHA-256 handshake hash, HMAC-SHA256 record MAC, TLS_1_2 negotiation, two AES-CBC-SHA256 suites), motivated by busybox 1.38 wget compatibility",
+      "files_touched": [
+        "node-forge/lib/tls.js",
+        "node-forge/lib/aesCipherSuites.js"
+      ],
+      "upstream_stub_facts": [
+        "node-forge 1.4.0 and 1.4.5: tls.Versions has TLS_1_2 enum but SupportedVersions = [TLS_1_1, TLS_1_0]",
+        "upstream prf_sha256 body is '// FIXME: implement me for TLS 1.2' (returns undefined)",
+        "upstream MACAlgorithm.hmac_sha256 exists only as enum value; no hmac_sha256 function",
+        "upstream aesCipherSuites.js registers only TLS_RSA_WITH_AES_128_CBC_SHA (0x002F) and TLS_RSA_WITH_AES_256_CBC_SHA (0x0035)"
+      ],
+      "changes": [
+        {
+          "vendor_lines": "12720-12737",
+          "what": "implement prf_sha256: P_SHA256 with A(i)=HMAC-SHA256(secret,A(i-1)), output HMAC-SHA256(secret, A(i)+label+seed), truncated to length"
+        },
+        {
+          "vendor_lines": "12738-12751",
+          "what": "tls_handshakeHash(c): SHA-256 digest for TLS 1.2, MD5+SHA1 concatenation otherwise; prfForVersion(c): prf_sha256 for TLS 1.2 else prf_TLS1"
+        },
+        {
+          "vendor_lines": "12766-12779",
+          "what": "implement hmac_sha256(key,seqNum,record): HMAC-SHA256 over seqNum||type||version||length||fragment"
+        },
+        {
+          "vendor_lines": "12826-12835",
+          "what": "SupportedVersions = [TLS_1_2, TLS_1_1, TLS_1_0]; tls.Version = TLS_1_2"
+        },
+        {
+          "vendor_lines": "13136-13152",
+          "what": "server version negotiation picks first SupportedVersions entry <= client offered major/minor, else lowest supported (fixes old loop starting at index 1)"
+        },
+        {
+          "vendor_lines": "13380-13383,13519-13521,13664-13672,14261-14265",
+          "what": "session gets sha256: forge2.md.sha256.create(); handshake bytes / CertificateVerify / Finished update md5, sha1 and sha256 accumulators"
+        },
+        {
+          "vendor_lines": "13496-13508",
+          "what": "handleFinished verify_data uses prfForVersion(c) and tls_handshakeHash(c)"
+        },
+        {
+          "vendor_lines": "14225-14232",
+          "what": "createFinished verify_data uses prfForVersion(c) and tls_handshakeHash(c)"
+        },
+        {
+          "vendor_lines": "13825-13843",
+          "what": "generateKeys master secret and key expansion use prfForVersion(c) (key expansion seed remains server_random+client_random)"
+        },
+        {
+          "vendor_lines": "14751",
+          "what": "forge2.tls.hmac_sha256 = hmac_sha256"
+        },
+        {
+          "vendor_lines": "14796-14830",
+          "what": "add TLS_RSA_WITH_AES_128_CBC_SHA256 (id [0,60]=0x003C, enc_key_length 16, HMAC-SHA256, mac_length 32) and TLS_RSA_WITH_AES_256_CBC_SHA256 (id [0,61]=0x003D, enc_key_length 32, HMAC-SHA256, mac_length 32); Chinese comments: 128 suite is busybox 1.38 preferred, 256 suite is busybox 1.38 CIPHER_ID1"
+        },
+        {
+          "vendor_lines": "14831-14847",
+          "what": "initConnectionState selects macFunc = sp.mac_algorithm===hmac_sha256 ? tls.hmac_sha256 : tls.hmac_sha1; AES-CBC encrypt/decrypt helpers reused; macLength from sp.mac_length"
+        }
+      ],
+      "resulting_cipher_suites": [
+        {
+          "name": "TLS_RSA_WITH_AES_256_CBC_SHA256",
+          "id": [
+            0,
+            61
+          ],
+          "hex": "0x003D",
+          "origin": "added by patch",
+          "enc_key_bytes": 32,
+          "mac": "HMAC-SHA256",
+          "mac_bytes": 32
+        },
+        {
+          "name": "TLS_RSA_WITH_AES_128_CBC_SHA256",
+          "id": [
+            0,
+            60
+          ],
+          "hex": "0x003C",
+          "origin": "added by patch",
+          "enc_key_bytes": 16,
+          "mac": "HMAC-SHA256",
+          "mac_bytes": 32
+        },
+        {
+          "name": "TLS_RSA_WITH_AES_256_CBC_SHA",
+          "id": [
+            0,
+            53
+          ],
+          "hex": "0x0035",
+          "origin": "upstream node-forge",
+          "enc_key_bytes": 32,
+          "mac": "HMAC-SHA1",
+          "mac_bytes": 20
+        },
+        {
+          "name": "TLS_RSA_WITH_AES_128_CBC_SHA",
+          "id": [
+            0,
+            47
+          ],
+          "hex": "0x002F",
+          "origin": "upstream node-forge",
+          "enc_key_bytes": 16,
+          "mac": "HMAC-SHA1",
+          "mac_bytes": 20
+        }
+      ],
+      "not_supported": [
+        "ECDHE/ECDSA",
+        "AEAD (AES-GCM, ChaCha20-Poly1305)",
+        "TLS 1.3",
+        "TLS 1.2 on official node-forge 1.4.0/1.4.5 without this patch"
+      ],
+      "upgrade_warning": "Replacing vendor forge.js with official node-forge 1.4.5 loses TLS 1.2 / SHA256-CBC suites; upstream 1.4.5 also has additional ASN.1/GCM/base64 hardening not present in this 1.4.0-based bundle, so behavior is not equivalent."
+    }
+  },
+  "xterm": {
+    "files": {
+      "dist.js": {
+        "bytes": 561010,
+        "sha256": "48ee95fb8fc0e01fbb7fde15b08f48637d38a478f0e8f750baa402d73b791194",
+        "lines": 7997,
+        "lines_note": "nl 共 7,997 行；wc -l 计 7,996 因末行无换行"
+      },
+      "xterm.css": {
+        "bytes": 5558,
+        "sha256": "adb301d19df6ae596f3175dd5f5e010887ffcbef5bdcaf6e5293d5d448b4436d"
+      }
+    },
+    "bundle_sections": {
+      "xterm.js": "lines 27-6085 (~413,683 bytes) @xterm/xterm 5.5.0",
+      "addon-fit.js": "lines 6086-6121 (~2,113 bytes) @xterm/addon-fit 0.10.0",
+      "addon-webgl.js": "lines 6122-7985 (~143,466 bytes) @xterm/addon-webgl 0.18.0",
+      "xterm/src.js entry": "lines 7986-7997"
+    },
+    "exports": [
+      "FitAddon",
+      "Terminal",
+      "WebglAddon"
+    ],
+    "version_inference": {
+      "xterm": "5.5.0 (high): vendor xterm.css is byte-identical to npm @xterm/xterm@5.5.0 css/xterm.css except missing trailing newline; xterm module's first webpack module id is 4567 matching 5.5.0 (6.0.0 uses 2840 and is ~1.7x tokens; 6.0.0 CSS is 7112 B vs 5558 B)",
+      "addon-fit": "0.10.0 (high): token skeleton matches 0.10.0 up to trailing sourceMappingURL comment; 0.11.0 differs functionally",
+      "addon-webgl": "0.18.0 (high): module id 965 and header match 0.18.0; token count ~42.9k vs 0.18.0 ~42.4k; 0.19.0 is ~102k tokens",
+      "caveat": "bundle contains no version string; JS was reformatted/renamed by esbuild so exact hash comparison not possible; CSS is byte-level evidence"
+    },
+    "site_usage": "index.html:163 imports {FitAddon,Terminal,WebglAddon}; :248-282 new Terminal({convertEol:true,...theme...}), FitAddon.fit(), WebglAddon loaded in try/catch; :345-371 stdin from term.onData -> consoleDevice; stdout -> term.write(data, resolve) for backpressure; xterm.css @import at index.html:9. Rendering only; no kernel/network logic."
+  },
+  "site_integration": {
+    "imports": "index.html:163-170 imports xterm, @tombl/linux (consoleDevice,entropyDevice,spawnMachine,ethernetDevice,ethernetNetwork,fileSystemDevice), fetch-network, vless-gateway, hostfs, webrtc-p2p",
+    "machine": {
+      "cpus": "Math.min(8, navigator.hardwareConcurrency)",
+      "cmdline": "quiet",
+      "initcpio": "initramfs.cpio (gzip 571,922 B)",
+      "devices": [
+        "ttyConsole",
+        "entropyDevice()",
+        "ethernetDevice(network)",
+        "fileSystemDevice(hostfs.fs,{tag:'hostfs',cache:true}) optional"
+      ],
+      "evidence": "index.html:419-434"
+    },
+    "network": {
+      "switch": "ethernetNetwork() index.html:390",
+      "gateway": "fetchInternetGateway(network,{gatewayIp:'10.0.2.2',gatewayMac:random 02:xx, syntheticIp:'203.0.113.1', forceHttps:true, execPort:20728, fetch:(...args)=>fetch(...args), ...}) index.html:398-409",
+      "evidence": "fetch-network.js:647-730"
+    },
+    "filesystem": {
+      "backend": "hostfs.js BrowserFS/Node/Handle classes -> FS; flush/fsync no-ops :397-399",
+      "tag": "hostfs",
+      "export": "createHostDirectoryFS(options={}) hostfs.js:637",
+      "mount": "/mnt/host (root docs/labels)"
+    },
+    "cross_origin_isolation": "window.crossOriginIsolated required (index.html:338-343); coi-serviceworker.min.js provides headers; shared WebAssembly.Memory requires COOP/COEP"
+  },
+  "object_mapping": [
+    {
+      "object": "terminal/monitor",
+      "components": [
+        "xterm 5.5.0",
+        "consoleDevice (virtio-console id 3)"
+      ],
+      "function": "render guest tty via xterm; stdin/stdout streams; resize -> SIGWINCH",
+      "facts": [
+        "80x24 initial",
+        "backpressure via term.write callback",
+        "/dev/hvc0"
+      ]
+    },
+    {
+      "object": "motherboard/CPU/power",
+      "components": [
+        "vmlinux.wasm Linux 7.1.5 arch/wasm",
+        "spawnMachine"
+      ],
+      "function": "boot real Linux kernel compiled to WASM with shared memory",
+      "facts": [
+        "4,324,823 bytes",
+        "33 imports / 8 exports",
+        "11,067 functions",
+        "up to 8 vCPUs from page",
+        "@tombl/linux 0.0.0-5220715e"
+      ]
+    },
+    {
+      "object": "process/app blocks",
+      "components": [
+        "arch/wasm binfmt_wasm",
+        "worker.js user_imports",
+        "busybox wasm in initramfs"
+      ],
+      "function": "guest userspace executables are WASM modules run by Linux processes",
+      "facts": [
+        "only 4 allowed imports",
+        "busybox 1,230,518 bytes",
+        "compile_begin/write/end",
+        "fork COPY via SharedArrayBuffer"
+      ]
+    },
+    {
+      "object": "dice/entropy source",
+      "components": [
+        "entropyDevice (virtio-rng id 4)"
+      ],
+      "function": "feed guest randomness pool from crypto.getRandomValues",
+      "facts": [
+        "copy to normal Uint8Array then copy back due to SAB restriction"
+      ]
+    },
+    {
+      "object": "network cable/switch",
+      "components": [
+        "ethernetNetwork() learning switch",
+        "ethernetDevice (virtio-net id 1)"
+      ],
+      "function": "L2 MAC-learning Ethernet switch between guest NIC and host-side ports",
+      "facts": [
+        "unknown/multicast flooded",
+        "MAX_PENDING_FRAMES=256",
+        "12-byte virtio_net_hdr",
+        "random locally administered MAC"
+      ]
+    },
+    {
+      "object": "router/modem",
+      "components": [
+        "tcpip.wasm (lwIP)",
+        "tcpip/dist createStack"
+      ],
+      "function": "browser-side real TCP/IP stack with tap/tun/bridge/loopback, TCP/UDP/ICMP, JS DNS client",
+      "facts": [
+        "93,857-byte lwIP wasm",
+        "31 exports / 17 imports",
+        "100 ms timer tick",
+        "two taps 10.0.2.2/24 + 203.0.113.1/24"
+      ]
+    },
+    {
+      "object": "browser/window/server panel",
+      "components": [
+        "http_parser.wasm (llhttp)",
+        "tcpip-http createHttp"
+      ],
+      "function": "HTTP/1.1 fetch client + serve server over lwIP TCP",
+      "facts": [
+        "56,324-byte llhttp wasm",
+        "4 env callbacks",
+        "plaintext http: only",
+        "streaming/chunked support"
+      ]
+    },
+    {
+      "object": "padlock/certificate",
+      "components": [
+        "forge (node-forge)"
+      ],
+      "function": "generate RSA-2048 self-signed X.509 cert on initial load by default (when no cert/key supplied); terminate TLS on 443 (patched TLS 1.2 + AES-CBC-SHA256, busybox 1.38 aimed) then 301 redirect to plaintext HTTP proxy",
+      "facts": [
+        "42 modules / 584,581 bytes",
+        "node-forge 1.4.0 + mabbs TLS 1.2 patch (14 hunks, +111/-18 lines, net +93)",
+        "4 suites: 2 added AES-CBC-SHA256 + 2 upstream AES-CBC-SHA1",
+        "no ECDHE / no AEAD / no TLS 1.3",
+        "official node-forge 1.4.5 lacks this patch"
+      ]
+    },
+    {
+      "object": "filing cabinet/USB drive",
+      "components": [
+        "hostfs.js FS backend",
+        "fileSystemDevice (virtio-fs id 26), FUSE 7.45"
+      ],
+      "function": "mount browser-selected local directory into guest via virtio-fs",
+      "facts": [
+        "max_write 1 MiB",
+        "validity 1 s default cache",
+        "no DAX/direct I/O",
+        "writable requires flush+fsync"
+      ]
+    },
+    {
+      "object": "wire stripper/inspection kit (optional)",
+      "components": [
+        "tcpip-wire.js"
+      ],
+      "function": "JS-side parse/serialize Ethernet/ARP/IPv4/ICMP/TCP/UDP packets for VLESS NAT",
+      "facts": [
+        "46 exports",
+        "only used by vless-gateway.js",
+        "IPv6 addresses only"
+      ]
+    },
+    {
+      "object": "unplugged expansion card (optional)",
+      "components": [
+        "blockDevice (virtio-blk id 2)",
+        "vsockDevice (virtio-vsock id 19)"
+      ],
+      "function": "vendor ships these virtio devices, but site devices list does not instantiate them",
+      "facts": [
+        "block: RO/FLUSH, 512-byte sectors",
+        "vsock: host CID 2, guest CID 3, 256 KiB credit window, max payload 2048"
+      ]
+    }
+  ],
+  "open_questions": [
+    "node-forge: version string absent; base 1.4.0 is inferred with high confidence by rebuilding npm releases and diffing; patch contents (TLS 1.2 PRF/handshake hash/hmac_sha256/two SHA256 CBC suites) are code-level facts. Label as 'node-forge 1.4.0 + mabbs TLS 1.2 patch (inferred)'.",
+    "lwIP version not embedded in tcpip.wasm; llhttp version not embedded in http_parser.wasm",
+    "tcpip/, tcpip-http/, tcpip-wire.js, forge/, xterm/ have no package.json or version metadata in vendor",
+    "@tombl/linux 0.0.0-5220715e is not listed on npm; provenance matched to upstream commit 5220715e via GitHub API but no published tarball for byte-level diff",
+    "vmlinux.wasm start-section function (index 34) and trigger_irq_for_cpu body were not reverse-engineered",
+    "blockDevice GET_ID only logs and returns OK without writing a device ID payload (simplified implementation)",
+    "Main-thread boot vs d.ts 'one Web Worker per virtual CPU' wording: code boots on main thread and workers are spawned on demand; cpus is passed in chosen.ncpus",
+    "xterm addon versions inferred from token skeletons/module IDs; xterm 5.5.0 strongly pinned by byte-identical CSS",
+    "Official node-forge 1.4.5 has additional ASN.1/GCM/base64 hardening absent from this 1.4.0-based patched bundle; do not casually swap in upstream 1.4.5 without re-porting the TLS 1.2 patch and re-testing."
+  ],
+  "evidence_index": {
+    "vendor/linux/dist/index.js": [
+      "21-42 resources/custom sections",
+      "43-55 page/memory sizing",
+      "91-348 spawnMachine",
+      "148-154 allocate memory",
+      "155-200 devicetree/initramfs",
+      "204-274 workers",
+      "278-334 imports",
+      "335-343 instantiate+boot+Machine"
+    ],
+    "vendor/linux/dist/wasm.js": [
+      "3-12 allowed user imports",
+      "17-38 allocate_shared_memory",
+      "47-64 memory_bytes",
+      "65-72 user memory modes/termination",
+      "74-154 kernel_imports"
+    ],
+    "vendor/linux/dist/worker.js": [
+      "47-88 user instance creation",
+      "99-189 compile/call",
+      "190-236 entry/signal",
+      "238-297 memory/futex",
+      "301-330 fork copy",
+      "336-411 worker start",
+      "413-427 message handling"
+    ],
+    "vendor/linux/dist/wasm_binary.js": [
+      "147-184 import parsing",
+      "185-218 memory parsing/read_wasm_memories"
+    ],
+    "vendor/linux/dist/devicetree.js": [
+      "4-23 FDT constants/header",
+      "39-137 generator"
+    ],
+    "vendor/linux/dist/virtio/core.js": [
+      "4-8 transport features",
+      "9-21 descriptor/flags",
+      "44-155 packed virtqueue",
+      "163-271 VirtioController",
+      "284-378 virtio_imports"
+    ],
+    "vendor/tcpip/dist/index.js": [
+      "36-958 browser_wasi_shim",
+      "959-975 @tcpip/transport",
+      "976-1082 @tcpip/wire",
+      "1083-1303 @tcpip/dns",
+      "1268-1298 DNS client",
+      "1304-1397 tcpip helpers",
+      "1398-1400 lwIP err_t",
+      "1400-1558 tap/bridge",
+      "1559-1640 ping",
+      "1663-1701 loopback",
+      "1713-1845 TCP",
+      "1846-1977 tun",
+      "1978-2012 UDP",
+      "2099-2173 createStack/Stack",
+      "2126-2137 wasm instantiate + 100ms timer"
+    ],
+    "vendor/tcpip-http/dist/index.js": [
+      "line 1: parser handle class x and helpers (byte 0-~3,600)",
+      "line 11: functions te/re/serve/fetch/parser loader/llhttp wrapper/createHttp (symbols: te@4062, re@4310, Ue@5351, se@5591, Pe@6579, ne@7388, ue@22640, qt@25129, createHttp@25306)",
+      "line 12: export { qt as createHttp }"
+    ],
+    "vendor/tcpip-wire.js": [
+      "1-47 util",
+      "48-181 icmp",
+      "182-265 tcp",
+      "266-328 udp",
+      "329-574 ipv4",
+      "575-687 ethernet",
+      "688-774 arp",
+      "775-862 ipv6",
+      "863-910 exports"
+    ],
+    "vendor/forge/forge.js": [
+      "32-43 core forge module",
+      "158-1538 util",
+      "2306-2580 aes",
+      "7178-8378 rsa",
+      "9621-11750 x509",
+      "12720-12779 added TLS 1.2 helpers prf_sha256 / tls_handshakeHash / prfForVersion / hmac_sha256",
+      "12826-12835 TLS_1_2 added to SupportedVersions",
+      "13136-13152 server version negotiation fix",
+      "13380-13383,13519-13521,13664-13672,14261-14265 session sha256 accumulators",
+      "13496-13508,14225-14232 Finished verify_data with PRF/version hash",
+      "13825-13843 generateKeys uses version PRF",
+      "14751 exports hmac_sha256",
+      "14796-14830 two added AES-CBC-SHA256 suites + busybox 1.38 Chinese comments",
+      "14831-14847 initConnectionState picks hmac_sha256/hmac_sha1",
+      "17924-17954 index (requires all modules)",
+      "17956-17961 forge-entry exposes forge"
+    ],
+    "vendor/xterm/dist.js": [
+      "27-6085 @xterm/xterm",
+      "6086-6121 @xterm/addon-fit",
+      "6122-7985 @xterm/addon-webgl",
+      "7986-7997 entry exports"
+    ]
+  }
+}

@@ -1,0 +1,3823 @@
+{
+  "schema": "mabbs-linux-atlas/research/initramfs@1",
+  "generated_at": "2026-12-15T16:50:00+08:00",
+  "snapshot_note": "实测数据为 2026-12-15（Asia/Shanghai）快照；外部 search.json / GitHub Issues 数据会随时间变化。行号为编辑器/read 1-based（无末尾换行文件的最后一行计入，比 wc -l 多 1）。",
+  "source": {
+    "repo": "https://github.com/Mabbs/linux",
+    "local_repo": "mabbs-linux",
+    "git_head": "37325d9029c5383d6ba8df3009b1e8fee354e9ad",
+    "git_head_date": "2026-08-30T01:48:31+08:00",
+    "git_head_subject": "update",
+    "commit_count": 65,
+    "archive": "mabbs-linux/initramfs.cpio",
+    "host_entry": "mabbs-linux/index.html",
+    "vendor_kernel": "@tombl/linux@0.0.0-5220715e (vendor/linux)",
+    "deliverables": [
+      "mabbs-linux-atlas/research/initramfs.md",
+      "mabbs-linux-atlas/research/initramfs.json"
+    ],
+    "temp_workspace": ".work/initramfs (not a deliverable; repo and website untouched)"
+  },
+  "archive": {
+    "path": "mabbs-linux/initramfs.cpio",
+    "bytes": 571922,
+    "sha256": "fa4b4d691d38bc7fc3b5decd7195671d0d19808a806cc1fa3a73f5ab2d5e1088",
+    "file_type": "gzip compressed data, from Unix",
+    "gzip": {
+      "magic_hex": "1f8b0800000000000003",
+      "method": 8,
+      "method_name": "deflate",
+      "flags": 0,
+      "flags_meaning": "no FNAME/FEXTRA/FCOMMENT/FHCRC",
+      "mtime_field": 0,
+      "xfl": 0,
+      "os": 3,
+      "os_meaning": "Unix",
+      "crc32_hex": "01efa0bf",
+      "isize": 1273856,
+      "compressed_bytes": 571922,
+      "uncompressed_bytes": 1273856,
+      "compressed_ratio_percent": 44.9,
+      "space_saved_percent": 55.1,
+      "block_count_512": 2488,
+      "decompressed_sha256": "815b162cd2508651eae88a4b1d864ab4b05c251ef05c0c20c943cbfb673202f8"
+    },
+    "cpio": {
+      "format": "SVR4 newc without CRC (magic 070701)",
+      "magic_hex": "303730373031",
+      "header_bytes": 110,
+      "entries_real": 36,
+      "dirs": 11,
+      "regular_files": 25,
+      "trailer": "TRAILER!!!",
+      "trailer_offset": 1273484,
+      "trailer_name_end": 1273608,
+      "zero_padding_after_trailer_bytes": 248,
+      "raw_sha256": "815b162cd2508651eae88a4b1d864ab4b05c251ef05c0c20c943cbfb673202f8",
+      "inode_range": [
+        139366681,
+        139366716
+      ],
+      "unique_inodes": 36,
+      "uid_all": 0,
+      "gid_all": 0,
+      "check_field_all": 0,
+      "rdev_all": "0:0",
+      "symlinks_in_archive": 0,
+      "hardlinks_in_archive": 0,
+      "device_nodes_in_archive": 0,
+      "note": "所有条目 root:root；符号链接为启动时 busybox --install -s 生成"
+    },
+    "size_accounting": {
+      "busybox_bytes": 1230518,
+      "busybox_share_of_regular_file_bytes_percent": 96.97,
+      "other_24_text_files_bytes": 38487,
+      "total_regular_file_bytes": 1269005
+    }
+  },
+  "inventory": {
+    "counts": {
+      "regular_files": 25,
+      "directories": 11,
+      "real_entries": 36,
+      "with_trailer": 37
+    },
+    "regular_file_bytes_total": 1269005,
+    "files": [
+      {
+        "archive_name": "./init",
+        "name": "init",
+        "type": "file",
+        "bytes": 888,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366682,
+        "mtime_unix": 1785292482,
+        "mtime_utc": "2026-07-29 02:34:42 UTC",
+        "sha256": "dfd6c834901c5796bfa21805cbd036ce3ce9edd251aaf2f7c85c814c5aad9b75",
+        "lines_read": 35,
+        "lines_wc_newline_count": 35,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 45,
+        "shebang": "#!/bin/busybox sh",
+        "role": "PID 1 启动脚本（挂载、网络、启动横幅、httpd、shell 循环）"
+      },
+      {
+        "archive_name": "./bin/umount_host",
+        "name": "bin/umount_host",
+        "type": "file",
+        "bytes": 300,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366687,
+        "mtime_unix": 1786129142,
+        "mtime_utc": "2026-08-07 18:59:02 UTC",
+        "sha256": "59dd3b8f0f88d0e54fc3907964039acbf2020d3887da24ba126dc7035b063920",
+        "lines_read": 12,
+        "lines_wc_newline_count": 11,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 105,
+        "shebang": "#!/bin/sh",
+        "role": "卸载 /mnt/host 并通知宿主解绑本地文件夹"
+      },
+      {
+        "archive_name": "./bin/comment",
+        "name": "bin/comment",
+        "type": "file",
+        "bytes": 2530,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366688,
+        "mtime_unix": 1785302245,
+        "mtime_utc": "2026-07-29 05:17:25 UTC",
+        "sha256": "fcec64924ecd712d442e3462089ca8b01cad3d3b67290010e13beb5d45b42ba6",
+        "lines_read": 69,
+        "lines_wc_newline_count": 69,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 480,
+        "shebang": "#!/bin/sh",
+        "role": "取文章对应 GitHub Issue 评论（Gitalk）并格式化"
+      },
+      {
+        "archive_name": "./bin/ll",
+        "name": "bin/ll",
+        "type": "file",
+        "bytes": 39,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366689,
+        "mtime_unix": 1784187149,
+        "mtime_utc": "2026-07-16 07:32:29 UTC",
+        "sha256": "8f66dd98e82f37d0e0f2a2cf6cb229c4c04028bb1d4d3f4b08b33ece05b8da7c",
+        "lines_read": 2,
+        "lines_wc_newline_count": 2,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": "#!/bin/sh",
+        "role": "ls -l 封装（exec /bin/busybox ls -l \"$@\"）"
+      },
+      {
+        "archive_name": "./bin/show",
+        "name": "bin/show",
+        "type": "file",
+        "bytes": 965,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366690,
+        "mtime_unix": 1785302233,
+        "mtime_utc": "2026-07-29 05:17:13 UTC",
+        "sha256": "0582a12e12717f94274533b3dcaf5a934d3e611d630991dc2a53c62f14977059",
+        "lines_read": 36,
+        "lines_wc_newline_count": 35,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 174,
+        "shebang": "#!/bin/sh",
+        "role": "按序号取文章原始 Markdown，管道给 mdhl 高亮"
+      },
+      {
+        "archive_name": "./bin/cls",
+        "name": "bin/cls",
+        "type": "file",
+        "bytes": 34,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366691,
+        "mtime_unix": 1784187186,
+        "mtime_utc": "2026-07-16 07:33:06 UTC",
+        "sha256": "5613583cf6ae6f6546996b0d629b8ababa2f2bd36a7512f802446711626d9d29",
+        "lines_read": 2,
+        "lines_wc_newline_count": 2,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": "#!/bin/sh",
+        "role": "clear 封装（exec /bin/busybox clear）"
+      },
+      {
+        "archive_name": "./bin/mdhl",
+        "name": "bin/mdhl",
+        "type": "file",
+        "bytes": 9196,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366692,
+        "mtime_unix": 1785374090,
+        "mtime_utc": "2026-07-30 01:14:50 UTC",
+        "sha256": "48c78aa8b0f41698e982e41257f8cf2b90f26e061856ca17d87833e1a822c3f9",
+        "lines_read": 261,
+        "lines_wc_newline_count": 260,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 1515,
+        "shebang": "#!/usr/bin/awk -f",
+        "role": "awk 编写的 Markdown→ANSI 终端高亮器（最大的脚本）"
+      },
+      {
+        "archive_name": "./bin/about",
+        "name": "bin/about",
+        "type": "file",
+        "bytes": 104,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366693,
+        "mtime_unix": 1784731511,
+        "mtime_utc": "2026-07-22 14:45:11 UTC",
+        "sha256": "7ec669533eb7d6f4ad8625b409b55d66df93657fc55b58aab0d889b2219acc22",
+        "lines_read": 3,
+        "lines_wc_newline_count": 3,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 12,
+        "shebang": "#!/bin/sh",
+        "role": "wget 打印 https://mabbs.github.io/humans.txt"
+      },
+      {
+        "archive_name": "./bin/blog",
+        "name": "bin/blog",
+        "type": "file",
+        "bytes": 1288,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366694,
+        "mtime_unix": 1785250754,
+        "mtime_utc": "2026-07-28 14:59:14 UTC",
+        "sha256": "53163e40bcd9ae3e398f22f5d2af130a29c6de0339baa0fddffea8e01a4a2279",
+        "lines_read": 31,
+        "lines_wc_newline_count": 30,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 345,
+        "shebang": "#!/bin/sh",
+        "role": "彩色帮助文本；init 启动时调用作为启动横幅"
+      },
+      {
+        "archive_name": "./bin/jsexec",
+        "name": "bin/jsexec",
+        "type": "file",
+        "bytes": 546,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366695,
+        "mtime_unix": 1784731239,
+        "mtime_utc": "2026-07-22 14:40:39 UTC",
+        "sha256": "8d0c9e1ff3ded38958f9945120c3872fb974a0be4bd8f9e75ab0f1d24b6eda51",
+        "lines_read": 14,
+        "lines_wc_newline_count": 14,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 156,
+        "shebang": "#!/bin/sh",
+        "role": "把 stdin 的 JS POST 到网关 10.0.2.2:20728 并输出结果"
+      },
+      {
+        "archive_name": "./bin/busybox",
+        "name": "bin/busybox",
+        "type": "file",
+        "bytes": 1230518,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366696,
+        "mtime_unix": 1785385326,
+        "mtime_utc": "2026-07-30 04:22:06 UTC",
+        "sha256": "f772c352356483bbe0a44eb07b1f156df8e88920ae3d0325f38026be0ba6df9c",
+        "lines_read": null,
+        "lines_wc_newline_count": null,
+        "ends_with_newline": null,
+        "tabs": null,
+        "crlf": null,
+        "non_ascii_bytes": null,
+        "shebang": null,
+        "role": "WebAssembly 多调用二进制，BusyBox v1.38.0.git，378 个 applet"
+      },
+      {
+        "archive_name": "./bin/curl",
+        "name": "bin/curl",
+        "type": "file",
+        "bytes": 1148,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366697,
+        "mtime_unix": 1784820215,
+        "mtime_utc": "2026-07-23 15:23:35 UTC",
+        "sha256": "c6df7ab3ef6060befe53e59f59980698da841d9e34b3652a4d485b6e7af03ab0",
+        "lines_read": 36,
+        "lines_wc_newline_count": 35,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 120,
+        "shebang": "#!/bin/sh",
+        "role": "curl 常用参数到 BusyBox wget 的翻译层，最终 exec wget"
+      },
+      {
+        "archive_name": "./bin/mount_host",
+        "name": "bin/mount_host",
+        "type": "file",
+        "bytes": 327,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366698,
+        "mtime_unix": 1786129123,
+        "mtime_utc": "2026-08-07 18:58:43 UTC",
+        "sha256": "e656e5f3614874ed0bef52362fba449a7686203ed05d0d44813b3c41033aa6e4",
+        "lines_read": 10,
+        "lines_wc_newline_count": 9,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 126,
+        "shebang": "#!/bin/sh",
+        "role": "让宿主选择本地文件夹（jsexec），再 mount -t virtiofs hostfs /mnt/host"
+      },
+      {
+        "archive_name": "./bin/list",
+        "name": "bin/list",
+        "type": "file",
+        "bytes": 1079,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366699,
+        "mtime_unix": 1785341617,
+        "mtime_utc": "2026-07-29 16:13:37 UTC",
+        "sha256": "c26fed3a5efa9b06fc0d8494db0c62d473bd822482830dd210662ea91240156d",
+        "lines_read": 40,
+        "lines_wc_newline_count": 39,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 234,
+        "shebang": "#!/bin/sh",
+        "role": "从 /tmp/articles 分页列出文章（10 条/页，彩色）"
+      },
+      {
+        "archive_name": "./bin/connector",
+        "name": "bin/connector",
+        "type": "file",
+        "bytes": 2955,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366700,
+        "mtime_unix": 1786777950,
+        "mtime_utc": "2026-08-15 07:12:30 UTC",
+        "sha256": "34115e6b8f86931517a7731f071f2e5e0e271ff184ed6df34e0017887ba86432",
+        "lines_read": 82,
+        "lines_wc_newline_count": 82,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 1059,
+        "shebang": "#!/bin/sh",
+        "role": "WebRTC P2P token 握手（showLocalSdp/connectToPeer）并重配 eth0"
+      },
+      {
+        "archive_name": "./bin/la",
+        "name": "bin/la",
+        "type": "file",
+        "bytes": 40,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366701,
+        "mtime_unix": 1784187174,
+        "mtime_utc": "2026-07-16 07:32:54 UTC",
+        "sha256": "b018325c6be9180c969e3c76b9a3ebb9c7a949806a1315c621788dc61326a628",
+        "lines_read": 2,
+        "lines_wc_newline_count": 2,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": "#!/bin/sh",
+        "role": "ls -la 封装（exec /bin/busybox ls -la \"$@\"）"
+      },
+      {
+        "archive_name": "./bin/open",
+        "name": "bin/open",
+        "type": "file",
+        "bytes": 946,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366702,
+        "mtime_unix": 1785302282,
+        "mtime_utc": "2026-07-29 05:18:02 UTC",
+        "sha256": "622639fdbca171b2b215c0b0d048148b5dba9285c2568b33589743fc9b3bcf83",
+        "lines_read": 39,
+        "lines_wc_newline_count": 39,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 327,
+        "shebang": "#!/bin/sh",
+        "role": "按序号查 /tmp/articles，jsexec 调 window.open 打开博客网页"
+      },
+      {
+        "archive_name": "./bin/fetch_articles",
+        "name": "bin/fetch_articles",
+        "type": "file",
+        "bytes": 547,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366703,
+        "mtime_unix": 1784741233,
+        "mtime_utc": "2026-07-22 17:27:13 UTC",
+        "sha256": "c9e98954cfbd6e46e0352a03672ce2c9483289666dd3040c72b8525c4d4530a1",
+        "lines_read": 16,
+        "lines_wc_newline_count": 15,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 84,
+        "shebang": "#!/bin/sh",
+        "role": "jsexec 在宿主页面 fetch search.json，格式化为 /tmp/articles"
+      },
+      {
+        "archive_name": "./bin/l",
+        "name": "bin/l",
+        "type": "file",
+        "bytes": 40,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366704,
+        "mtime_unix": 1784187180,
+        "mtime_utc": "2026-07-16 07:33:00 UTC",
+        "sha256": "a88b918fe99c4369e9cfd33fdda76325cac1e42d39872d06f2c418ba6470122f",
+        "lines_read": 2,
+        "lines_wc_newline_count": 2,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": "#!/bin/sh",
+        "role": "ls -CF 封装（exec /bin/busybox ls -CF \"$@\"）"
+      },
+      {
+        "archive_name": "./bin/p",
+        "name": "bin/p",
+        "type": "file",
+        "bytes": 36,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366705,
+        "mtime_unix": 1784187192,
+        "mtime_utc": "2026-07-16 07:33:12 UTC",
+        "sha256": "becf8ee211b37b6b281a1f68e7c5e38e4e4ed7f4686804af4184c9527e2efd99",
+        "lines_read": 2,
+        "lines_wc_newline_count": 2,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": "#!/bin/sh",
+        "role": "ps 封装（exec /bin/busybox ps \"$@\"）"
+      },
+      {
+        "archive_name": "./etc/group",
+        "name": "etc/group",
+        "type": "file",
+        "bytes": 14,
+        "mode_octal": "644",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366708,
+        "mtime_unix": 1784532762,
+        "mtime_utc": "2026-07-20 07:32:42 UTC",
+        "sha256": "244f0718ee2a9d6862ae59d6c18c1dd1568651eada91a704574fa527fbac2b3a",
+        "lines_read": 1,
+        "lines_wc_newline_count": 1,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": null,
+        "role": "root:x:0:root"
+      },
+      {
+        "archive_name": "./etc/hosts",
+        "name": "etc/hosts",
+        "type": "file",
+        "bytes": 20,
+        "mode_octal": "644",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366709,
+        "mtime_unix": 1785289906,
+        "mtime_utc": "2026-07-29 01:51:46 UTC",
+        "sha256": "02c82a9ffce44f1517b0b64380e11ea41d15812267a0fbff97221b5a6921df50",
+        "lines_read": 1,
+        "lines_wc_newline_count": 1,
+        "ends_with_newline": true,
+        "tabs": 1,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": null,
+        "role": "127.0.0.1<TAB>localhost"
+      },
+      {
+        "archive_name": "./etc/passwd",
+        "name": "etc/passwd",
+        "type": "file",
+        "bytes": 30,
+        "mode_octal": "644",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366710,
+        "mtime_unix": 1784532766,
+        "mtime_utc": "2026-07-20 07:32:46 UTC",
+        "sha256": "79492b90d473e2387338ef1518dfbceb9e3392ae5740235a6696621e42218efa",
+        "lines_read": 1,
+        "lines_wc_newline_count": 1,
+        "ends_with_newline": true,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": null,
+        "role": "root:x:0:0:root:/root:/bin/sh"
+      },
+      {
+        "archive_name": "./var/www/html/index.html",
+        "name": "var/www/html/index.html",
+        "type": "file",
+        "bytes": 11877,
+        "mode_octal": "644",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366714,
+        "mtime_unix": 1784898004,
+        "mtime_utc": "2026-07-24 13:00:04 UTC",
+        "sha256": "7cd5d88bfd9e47c1e767e0e9591a8f3e37f868f5809211e24cf4ad45a15cd98d",
+        "lines_read": 408,
+        "lines_wc_newline_count": 407,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 513,
+        "shebang": null,
+        "role": "状态监控前端（内联 CSS/JS，每 5s 轮询 cgi-bin/status.cgi）"
+      },
+      {
+        "archive_name": "./var/www/html/cgi-bin/status.cgi",
+        "name": "var/www/html/cgi-bin/status.cgi",
+        "type": "file",
+        "bytes": 3538,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 1,
+        "inode": 139366716,
+        "mtime_unix": 1785249777,
+        "mtime_utc": "2026-07-28 14:42:57 UTC",
+        "sha256": "75f7077d9655d3abf351b8707e5c58a0c02252965d24cf1bd450b2094cc38afd",
+        "lines_read": 121,
+        "lines_wc_newline_count": 120,
+        "ends_with_newline": false,
+        "tabs": 0,
+        "crlf": 0,
+        "non_ascii_bytes": 0,
+        "shebang": "#!/bin/sh",
+        "role": "CGI：输出主机/内核/uptime/CPU/负载/内存/网络 JSON"
+      }
+    ],
+    "directories": [
+      {
+        "archive_name": ".",
+        "name": ".",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 8,
+        "inode": 139366681,
+        "mtime_unix": 1786777845,
+        "mtime_utc": "2026-08-15 07:10:45 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./usr",
+        "name": "usr",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 4,
+        "inode": 139366683,
+        "mtime_unix": 1762787512,
+        "mtime_utc": "2025-11-10 15:11:52 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./usr/bin",
+        "name": "usr/bin",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 2,
+        "inode": 139366684,
+        "mtime_unix": 1762787512,
+        "mtime_utc": "2025-11-10 15:11:52 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./usr/sbin",
+        "name": "usr/sbin",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 2,
+        "inode": 139366685,
+        "mtime_unix": 1762787512,
+        "mtime_utc": "2025-11-10 15:11:52 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./bin",
+        "name": "bin",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 21,
+        "inode": 139366686,
+        "mtime_unix": 1786775509,
+        "mtime_utc": "2026-08-15 06:31:49 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./sbin",
+        "name": "sbin",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 2,
+        "inode": 139366706,
+        "mtime_unix": 1762787512,
+        "mtime_utc": "2025-11-10 15:11:52 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./etc",
+        "name": "etc",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 5,
+        "inode": 139366707,
+        "mtime_unix": 1785289729,
+        "mtime_utc": "2026-07-29 01:48:49 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./var",
+        "name": "var",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 3,
+        "inode": 139366711,
+        "mtime_unix": 1784895348,
+        "mtime_utc": "2026-07-24 12:15:48 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./var/www",
+        "name": "var/www",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 3,
+        "inode": 139366712,
+        "mtime_unix": 1784895348,
+        "mtime_utc": "2026-07-24 12:15:48 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./var/www/html",
+        "name": "var/www/html",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 4,
+        "inode": 139366713,
+        "mtime_unix": 1784896955,
+        "mtime_utc": "2026-07-24 12:42:35 UTC",
+        "sha256": null,
+        "role": "directory"
+      },
+      {
+        "archive_name": "./var/www/html/cgi-bin",
+        "name": "var/www/html/cgi-bin",
+        "type": "dir",
+        "bytes": 0,
+        "mode_octal": "755",
+        "uid": 0,
+        "gid": 0,
+        "nlink": 3,
+        "inode": 139366715,
+        "mtime_unix": 1784895374,
+        "mtime_utc": "2026-07-24 12:16:14 UTC",
+        "sha256": null,
+        "role": "directory"
+      }
+    ]
+  },
+  "runtime_verification": {
+    "environment": "Node v22.22.2 on macOS; vendor/linux @tombl/linux spawned from .work/initramfs/boot_test*.mjs; cpus:2; cmdline:\"quiet\"; devices=[consoleDevice(stdin,stdout), entropyDevice(), ethernetDevice(ethernetNetwork())]; no fileSystemDevice (no hostfs) and no fetchInternetGateway; original compressed initramfs passed unmodified.",
+    "spawn_machine_ms": [
+      96,
+      82
+    ],
+    "prompt_seen_after_ms": [
+      8111,
+      9655
+    ],
+    "kernel": {
+      "uname_all": "Linux Mayx-Blog 7.1.5 # SMP 1970-01-01 00:00:00 UTC wasm GNU/Linux",
+      "uname_s_n_r_m": "Linux Mayx-Blog 7.1.5 wasm",
+      "proc_version": "Linux version 7.1.5 (nixbld@localhost) (clang version 19.1.7, LLD 19.1.7) # SMP 1970-01-01 00:00:00 UTC",
+      "cmdline": "console=hvc0 quiet",
+      "hostname": "Mayx-Blog",
+      "kernel_name": "Linux",
+      "kernel_release": "7.1.5",
+      "machine": "wasm"
+    },
+    "kernel_precreated_dirs": {
+      "observation": "诊断 initramfs 的 /init 在任何命令前 ls -la / 已看到 /dev 与 /root；均为 root:root",
+      "dev": {
+        "mode": "0755",
+        "uid": 0,
+        "gid": 0
+      },
+      "root": {
+        "mode": "0700",
+        "uid": 0,
+        "gid": 0
+      },
+      "note": "诊断归档由 bsdcpio 临时生成，其他文件 uid/gid 显示 501:20 属构建环境；正式归档全部 0:0"
+    },
+    "etc_resolv_conf_generated": "nameserver 10.0.2.2",
+    "proc_mounts": [
+      "rootfs / rootfs rw 0 0",
+      "proc /proc proc rw,relatime 0 0",
+      "sysfs /sys sysfs rw,relatime 0 0",
+      "devtmpfs /dev devtmpfs rw,relatime 0 0",
+      "devpts /dev/pts devpts rw,relatime,mode=600,ptmxmode=000 0 0"
+    ],
+    "ps_sample": [
+      {
+        "pid": 1,
+        "user": "root",
+        "time": "0:03",
+        "command": "{init} /bin/busybox sh /init"
+      },
+      {
+        "pid": 2,
+        "user": "root",
+        "command": "[kthreadd]"
+      },
+      {
+        "pid": 56,
+        "user": "root",
+        "time": "0:00",
+        "command": "httpd -h /var/www/html"
+      },
+      {
+        "pid": 57,
+        "user": "root",
+        "time": "0:01",
+        "command": "sh"
+      },
+      {
+        "pid": 108,
+        "user": "root",
+        "time": "0:00",
+        "command": "ps"
+      }
+    ],
+    "netstat_ltn": [
+      "tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN"
+    ],
+    "netstat_note": "BusyBox netstat 随后提示 netstat: /proc/net/tcp6: No such file or directory（内核未提供 tcp6 文件，不影响 IPv4 监听）",
+    "root_listing_sample": [
+      "bin",
+      "dev",
+      "etc",
+      "home",
+      "init",
+      "proc",
+      "root",
+      "sbin",
+      "sys",
+      "tmp",
+      "usr",
+      "var"
+    ],
+    "proc_cpuinfo_sample": [
+      "processor       : 0",
+      "processor       : 1"
+    ],
+    "proc_filesystems_contains": [
+      "nodev virtiofs",
+      "nodev fuse",
+      "nodev overlay",
+      "ext4",
+      "squashfs"
+    ],
+    "dev_sample": [
+      "console",
+      "full",
+      "fuse",
+      "hvc0..hvc7",
+      "hwrng",
+      "kmsg",
+      "null",
+      "ptmx",
+      "pts/",
+      "ptya0.."
+    ],
+    "dev_sample_note": "ls -la /dev | head -n 30 所见；不是完整列表",
+    "free_sample": {
+      "total_kb": 260096,
+      "used_kb": 35392,
+      "free_kb": 196544,
+      "shared_kb": 0,
+      "buff_cache_kb": 28160,
+      "available_kb": 194240
+    },
+    "df_h_note": "仅输出表头（BusyBox df 未列出 rootfs 容量项）",
+    "applet_verification": {
+      "command": "/bin/busybox --list > /tmp/bb_list",
+      "exit": 0,
+      "lines": 378,
+      "bytes": 2583,
+      "equals_static_table": true
+    },
+    "symlink_installation": {
+      "command": "/bin/busybox --install -s",
+      "target": "/bin/busybox",
+      "link_counts": {
+        "/bin": 88,
+        "/sbin": 63,
+        "/usr/bin": 173,
+        "/usr/sbin": 54
+      },
+      "total_links": 378,
+      "entries_after": {
+        "/bin": 107,
+        "/sbin": 63,
+        "/usr/bin": 173,
+        "/usr/sbin": 54
+      },
+      "bin_real_files": 19,
+      "bin_real_files_note": "18 个自定义脚本 + busybox 本身",
+      "sample_links": [
+        "sh -> /bin/busybox",
+        "httpd -> /bin/busybox",
+        "ip -> /bin/busybox",
+        "awk -> /bin/busybox",
+        "wget -> /bin/busybox"
+      ]
+    },
+    "remaining_uncertainty": "上述为 Node 验证样本；浏览器中 cpus 最多 8、会额外挂 hostfs virtio-fs 设备，负载/内存/MAC 具体值会不同。"
+  },
+  "busybox": {
+    "path": "/bin/busybox",
+    "bytes": 1230518,
+    "sha256": "f772c352356483bbe0a44eb07b1f156df8e88920ae3d0325f38026be0ba6df9c",
+    "file_type": "WebAssembly (wasm) binary module version 0x1 (MVP)",
+    "wasm_magic_hex": "0061736d01000000",
+    "identity": "BusyBox 多调用用户态程序，编译为 wasm32 + @tombl/linux 的 Linux syscall ABI；不是 ELF，不是 WASI 程序，不可由 wasmtime/WASI 直接运行",
+    "version_string": "BusyBox v1.38.0.git (1980-01-01 00:00:00 UTC)",
+    "version_string_seg0_offset": "0x126b8",
+    "runtime_banner_line": "BusyBox v1.38.0.git (1980-01-01 00:00:00 UTC) multi-call binary.",
+    "sections": [
+      {
+        "id": 1,
+        "name": "type",
+        "offset": "0xb",
+        "end": "0x209",
+        "size": 510
+      },
+      {
+        "id": 2,
+        "name": "import",
+        "offset": "0x20b",
+        "end": "0x25b",
+        "size": 80
+      },
+      {
+        "id": 3,
+        "name": "function",
+        "offset": "0x25e",
+        "end": "0xfeb",
+        "size": 3469
+      },
+      {
+        "id": 4,
+        "name": "table",
+        "offset": "0xfed",
+        "end": "0xff4",
+        "size": 7
+      },
+      {
+        "id": 13,
+        "name": "tag",
+        "offset": "0xff6",
+        "end": "0xff9",
+        "size": 3
+      },
+      {
+        "id": 6,
+        "name": "global",
+        "offset": "0xffb",
+        "end": "0x1009",
+        "size": 14
+      },
+      {
+        "id": 7,
+        "name": "export",
+        "offset": "0x100b",
+        "end": "0x1031",
+        "size": 38
+      },
+      {
+        "id": 8,
+        "name": "start",
+        "offset": "0x1033",
+        "end": "0x1034",
+        "size": 1
+      },
+      {
+        "id": 9,
+        "name": "elem",
+        "offset": "0x1037",
+        "end": "0x1660",
+        "size": 1577
+      },
+      {
+        "id": 12,
+        "name": "datacount",
+        "offset": "0x1662",
+        "end": "0x1663",
+        "size": 1
+      },
+      {
+        "id": 10,
+        "name": "code",
+        "offset": "0x1667",
+        "end": "0x100e2f",
+        "size": 1046472
+      },
+      {
+        "id": 11,
+        "name": "data",
+        "offset": "0x100e33",
+        "end": "0x12c602",
+        "size": 178127
+      },
+      {
+        "id": 0,
+        "name": "custom",
+        "offset": "0x12c605",
+        "end": "0x12c6b6",
+        "size": 177
+      }
+    ],
+    "imports": [
+      {
+        "module": "env",
+        "name": "memory",
+        "kind": "memory",
+        "index": 0,
+        "initial_pages": 135,
+        "max_pages": 65536,
+        "shared": true,
+        "initial_bytes": 8847360,
+        "note": "135*65536=8,847,360 B (8.4375 MiB); max 65536 pages = 4 GiB"
+      },
+      {
+        "module": "linux",
+        "name": "syscall",
+        "kind": "func",
+        "index": 0,
+        "type_index": 16,
+        "signature": "(i32,i32,i32,i32,i32,i32,i32)->i32",
+        "note": "syscall 号 + 6 参数 → i32"
+      },
+      {
+        "module": "linux",
+        "name": "get_thread_area",
+        "kind": "func",
+        "index": 1,
+        "type_index": 10,
+        "signature": "()->i32"
+      },
+      {
+        "module": "linux",
+        "name": "copy_siginfo",
+        "kind": "func",
+        "index": 2,
+        "type_index": 2,
+        "signature": "(i32)->i32"
+      }
+    ],
+    "exports": [
+      {
+        "name": "_start",
+        "kind": "func",
+        "index": 5
+      },
+      {
+        "name": "__indirect_function_table",
+        "kind": "table",
+        "index": 0
+      }
+    ],
+    "start_function": 4,
+    "types": 74,
+    "functions": 3467,
+    "table": [
+      {
+        "index": 0,
+        "type": "funcref",
+        "initial": 789,
+        "max": 789,
+        "elem_segment_count": 786,
+        "elem_init_i32": 3,
+        "note": "786 个函数引用填入槽位 3..788"
+      }
+    ],
+    "tags": [
+      {
+        "index": 0,
+        "signature": "(i32)->nil"
+      }
+    ],
+    "globals": [
+      {
+        "index": 0,
+        "type": "i32",
+        "mutable": true,
+        "init": "0x800000",
+        "init_dec": 8388608,
+        "note": "位于 8 MiB，很可能是栈顶指针（未反编译证实）"
+      },
+      {
+        "index": 1,
+        "type": "i32",
+        "mutable": true,
+        "init": 0,
+        "note": "用途未证实"
+      }
+    ],
+    "custom_sections": [
+      "target_features"
+    ],
+    "has_name_section": false,
+    "section_overhead_note": "13 个段 payload 合计 1,230,476 B；文件 1,230,518 B，差 42 B 为 13 个段头（id+LEB128 size）等开销",
+    "target_features": [
+      "atomics",
+      "bulk-memory",
+      "bulk-memory-opt",
+      "call-indirect-overlong",
+      "exception-handling",
+      "multivalue",
+      "mutable-globals",
+      "nontrapping-fptoint",
+      "reference-types",
+      "sign-ext"
+    ],
+    "code": {
+      "bytes": 1046472,
+      "percent_of_file": 85.04,
+      "function_bodies": 3467,
+      "largest_functions": [
+        {
+          "func": 824,
+          "size": 7292
+        },
+        {
+          "func": 2668,
+          "size": 6561
+        },
+        {
+          "func": 3080,
+          "size": 6128
+        },
+        {
+          "func": 3234,
+          "size": 5230
+        },
+        {
+          "func": 580,
+          "size": 5181
+        },
+        {
+          "func": 2656,
+          "size": 5106
+        },
+        {
+          "func": 1263,
+          "size": 4631
+        },
+        {
+          "func": 1766,
+          "size": 4587
+        },
+        {
+          "func": 3057,
+          "size": 4339
+        },
+        {
+          "func": 2007,
+          "size": 4323
+        }
+      ]
+    },
+    "data": {
+      "bytes_including_headers": 178127,
+      "percent_of_file": 14.48,
+      "segments": [
+        {
+          "index": 0,
+          "flags": 1,
+          "passive": true,
+          "size": 177615,
+          "content": "rodata/字符串/表；applet 名表位于 0x1aa5a–0x1b471；版本串位于 0x126b8；后续 378 个 u32 (0x1b480 起) 疑为 usage 偏移表"
+        },
+        {
+          "index": 1,
+          "flags": 1,
+          "passive": true,
+          "size": 504,
+          "content": "含 0x0082b7d0、0x0086c9d0 等指针样值；疑为 stdio/初始化数据结构，未逐字节验证"
+        }
+      ],
+      "loading": "两段均为 passive（flags=1），由模块启动代码运行时装载；具体 memory.init 调用未反编译"
+    },
+    "strings": {
+      "extracted_lines_min4": 12221,
+      "key_offsets_in_seg0": [
+        {
+          "offset": "0x002078",
+          "text": "syslogd started: BusyBox v1.38.0.git"
+        },
+        {
+          "offset": "0x020b2",
+          "text": "SERVER_SOFTWARE=busybox httpd/1.38.0.git"
+        },
+        {
+          "offset": "0x0111e3",
+          "text": "BusyBox is copyrighted by many authors between 1998-2015."
+        },
+        {
+          "offset": "0x01126c",
+          "text": "Usage: busybox [function [arguments]...]"
+        },
+        {
+          "offset": "0x010af0",
+          "text": "applet not found"
+        },
+        {
+          "offset": "0x016ace",
+          "text": "httpd.conf"
+        },
+        {
+          "offset": "0x0237b6",
+          "text": "/etc/busybox.conf"
+        },
+        {
+          "offset": "0x126b8",
+          "text": "BusyBox v1.38.0.git (1980-01-01 00:00:00 UTC)"
+        }
+      ],
+      "project_specific_strings_found": [],
+      "project_specific_checked": [
+        "mabbs",
+        "10.0.2",
+        "jsexec",
+        "mayx",
+        "raw.githubusercontent"
+      ],
+      "toolchain_strings_found": []
+    },
+    "applets": {
+      "count": 378,
+      "static_table": {
+        "seg0_start": "0x1aa5a",
+        "last_nul_offset": "0x1b471",
+        "region_bytes": 2584,
+        "first_names": [
+          "[",
+          "[[",
+          "acpid",
+          "add-shell",
+          "addgroup",
+          "adduser",
+          "adjtimex",
+          "arch",
+          "arp",
+          "arping",
+          "ascii",
+          "awk"
+        ],
+        "last_names": [
+          "xargs",
+          "xxd",
+          "xz",
+          "xzcat",
+          "yes",
+          "zcat",
+          "zcip"
+        ]
+      },
+      "runtime_list": {
+        "command": "/bin/busybox --list",
+        "exit": 0,
+        "lines": 378,
+        "bytes": 2583,
+        "equals_static": true
+      },
+      "install_command": "/bin/busybox --install -s",
+      "counts_by_install_dir": {
+        "/bin": 88,
+        "/sbin": 63,
+        "/usr/bin": 173,
+        "/usr/sbin": 54
+      },
+      "by_install_dir": {
+        "/bin": [
+          "arch",
+          "base32",
+          "base64",
+          "cat",
+          "chattr",
+          "chgrp",
+          "chmod",
+          "chown",
+          "cp",
+          "cpio",
+          "cttyhack",
+          "date",
+          "dd",
+          "df",
+          "dmesg",
+          "dnsdomainname",
+          "dumpkmap",
+          "echo",
+          "ed",
+          "egrep",
+          "false",
+          "fatattr",
+          "fdflush",
+          "fgrep",
+          "fsync",
+          "getopt",
+          "grep",
+          "gunzip",
+          "gzip",
+          "hostname",
+          "hush",
+          "ionice",
+          "iostat",
+          "ipcalc",
+          "kbd_mode",
+          "kill",
+          "link",
+          "linux32",
+          "linux64",
+          "ln",
+          "login",
+          "ls",
+          "lsattr",
+          "lzop",
+          "mkdir",
+          "mknod",
+          "mktemp",
+          "more",
+          "mount",
+          "mountpoint",
+          "mpstat",
+          "mt",
+          "mv",
+          "netstat",
+          "nice",
+          "pidof",
+          "ping",
+          "ping6",
+          "pipe_progress",
+          "printenv",
+          "ps",
+          "pwd",
+          "resume",
+          "rev",
+          "rm",
+          "rmdir",
+          "rpm",
+          "run-parts",
+          "scriptreplay",
+          "sed",
+          "setarch",
+          "setpriv",
+          "setserial",
+          "sh",
+          "sleep",
+          "stat",
+          "stty",
+          "su",
+          "sync",
+          "tar",
+          "touch",
+          "true",
+          "umount",
+          "uname",
+          "usleep",
+          "vi",
+          "watch",
+          "zcat"
+        ],
+        "/sbin": [
+          "acpid",
+          "adjtimex",
+          "arp",
+          "blkid",
+          "blockdev",
+          "depmod",
+          "fdisk",
+          "findfs",
+          "freeramdisk",
+          "fsck",
+          "fsck.minix",
+          "fstrim",
+          "getty",
+          "halt",
+          "ifconfig",
+          "ifdown",
+          "ifenslave",
+          "ifup",
+          "insmod",
+          "ip",
+          "ipaddr",
+          "iplink",
+          "ipneigh",
+          "iproute",
+          "iprule",
+          "iptunnel",
+          "klogd",
+          "loadkmap",
+          "logread",
+          "losetup",
+          "lsmod",
+          "makedevs",
+          "mdev",
+          "mkdosfs",
+          "mke2fs",
+          "mkfs.ext2",
+          "mkfs.minix",
+          "mkfs.vfat",
+          "mkswap",
+          "modinfo",
+          "modprobe",
+          "nameif",
+          "pivot_root",
+          "poweroff",
+          "raidautorun",
+          "reboot",
+          "rmmod",
+          "route",
+          "run-init",
+          "runlevel",
+          "setconsole",
+          "slattach",
+          "start-stop-daemon",
+          "sulogin",
+          "switch_root",
+          "sysctl",
+          "syslogd",
+          "tunctl",
+          "udhcpc",
+          "uevent",
+          "vconfig",
+          "watchdog",
+          "zcip"
+        ],
+        "/usr/bin": [
+          "[",
+          "[[",
+          "ascii",
+          "awk",
+          "basename",
+          "bc",
+          "beep",
+          "blkdiscard",
+          "bunzip2",
+          "bzcat",
+          "bzip2",
+          "cal",
+          "chpst",
+          "chrt",
+          "chvt",
+          "cksum",
+          "clear",
+          "cmp",
+          "comm",
+          "crc32",
+          "crontab",
+          "cryptpw",
+          "cut",
+          "dc",
+          "deallocvt",
+          "diff",
+          "dirname",
+          "dos2unix",
+          "dpkg",
+          "dpkg-deb",
+          "du",
+          "dumpleases",
+          "eject",
+          "env",
+          "envdir",
+          "envuidgid",
+          "expand",
+          "expr",
+          "factor",
+          "fallocate",
+          "fgconsole",
+          "find",
+          "flock",
+          "fold",
+          "free",
+          "ftpget",
+          "ftpput",
+          "fuser",
+          "getfattr",
+          "groups",
+          "hd",
+          "head",
+          "hexdump",
+          "hostid",
+          "id",
+          "install",
+          "ipcrm",
+          "ipcs",
+          "killall",
+          "last",
+          "less",
+          "logger",
+          "logname",
+          "lpq",
+          "lpr",
+          "lsof",
+          "lspci",
+          "lsscsi",
+          "lsusb",
+          "lzcat",
+          "lzma",
+          "man",
+          "md5sum",
+          "mesg",
+          "microcom",
+          "mkfifo",
+          "mkpasswd",
+          "nc",
+          "nl",
+          "nmeter",
+          "nohup",
+          "nproc",
+          "nslookup",
+          "od",
+          "openvt",
+          "passwd",
+          "paste",
+          "patch",
+          "pgrep",
+          "pkill",
+          "pmap",
+          "printf",
+          "pscan",
+          "pstree",
+          "pwdx",
+          "readlink",
+          "realpath",
+          "renice",
+          "reset",
+          "resize",
+          "rpm2cpio",
+          "rx",
+          "script",
+          "seq",
+          "setfattr",
+          "setkeycodes",
+          "setsid",
+          "setuidgid",
+          "sha1sum",
+          "sha256sum",
+          "sha3sum",
+          "sha512sum",
+          "showkey",
+          "shred",
+          "shuf",
+          "smemcap",
+          "softlimit",
+          "sort",
+          "split",
+          "ssl_client",
+          "strings",
+          "sum",
+          "sv",
+          "svc",
+          "svok",
+          "tac",
+          "tail",
+          "taskset",
+          "tcpsvd",
+          "tee",
+          "telnet",
+          "test",
+          "tftp",
+          "time",
+          "timeout",
+          "top",
+          "tr",
+          "traceroute",
+          "traceroute6",
+          "tree",
+          "truncate",
+          "ts",
+          "tsort",
+          "tty",
+          "ttysize",
+          "udhcpc6",
+          "udpsvd",
+          "unexpand",
+          "uniq",
+          "unix2dos",
+          "unlink",
+          "unlzma",
+          "unxz",
+          "unzip",
+          "uptime",
+          "users",
+          "uudecode",
+          "uuencode",
+          "vlock",
+          "volname",
+          "w",
+          "wall",
+          "wc",
+          "wget",
+          "which",
+          "who",
+          "whoami",
+          "whois",
+          "xargs",
+          "xxd",
+          "xz",
+          "xzcat",
+          "yes"
+        ],
+        "/usr/sbin": [
+          "add-shell",
+          "addgroup",
+          "adduser",
+          "arping",
+          "brctl",
+          "chat",
+          "chpasswd",
+          "chroot",
+          "crond",
+          "delgroup",
+          "deluser",
+          "dhcprelay",
+          "dnsd",
+          "ether-wake",
+          "fakeidentd",
+          "fbset",
+          "fdformat",
+          "fsfreeze",
+          "ftpd",
+          "httpd",
+          "i2cdetect",
+          "i2cdump",
+          "i2cget",
+          "i2cset",
+          "i2ctransfer",
+          "ifplugd",
+          "killall5",
+          "loadfont",
+          "lpd",
+          "mim",
+          "nanddump",
+          "nandwrite",
+          "nbd-client",
+          "nologin",
+          "ntpd",
+          "partprobe",
+          "powertop",
+          "rdate",
+          "rdev",
+          "readahead",
+          "readprofile",
+          "remove-shell",
+          "seedrng",
+          "setfont",
+          "setlogcons",
+          "tftpd",
+          "ubiattach",
+          "ubidetach",
+          "ubimkvol",
+          "ubirename",
+          "ubirmvol",
+          "ubirsvol",
+          "ubiupdatevol",
+          "udhcpd"
+        ]
+      },
+      "install_map": {
+        "[": "//usr/bin",
+        "[[": "//usr/bin",
+        "acpid": "//sbin",
+        "add-shell": "//usr/sbin",
+        "addgroup": "//usr/sbin",
+        "adduser": "//usr/sbin",
+        "adjtimex": "//sbin",
+        "arch": "//bin",
+        "arp": "//sbin",
+        "arping": "//usr/sbin",
+        "ascii": "//usr/bin",
+        "awk": "//usr/bin",
+        "base32": "//bin",
+        "base64": "//bin",
+        "basename": "//usr/bin",
+        "bc": "//usr/bin",
+        "beep": "//usr/bin",
+        "blkdiscard": "//usr/bin",
+        "blkid": "//sbin",
+        "blockdev": "//sbin",
+        "brctl": "//usr/sbin",
+        "bunzip2": "//usr/bin",
+        "bzcat": "//usr/bin",
+        "bzip2": "//usr/bin",
+        "cal": "//usr/bin",
+        "cat": "//bin",
+        "chat": "//usr/sbin",
+        "chattr": "//bin",
+        "chgrp": "//bin",
+        "chmod": "//bin",
+        "chown": "//bin",
+        "chpasswd": "//usr/sbin",
+        "chpst": "//usr/bin",
+        "chroot": "//usr/sbin",
+        "chrt": "//usr/bin",
+        "chvt": "//usr/bin",
+        "cksum": "//usr/bin",
+        "clear": "//usr/bin",
+        "cmp": "//usr/bin",
+        "comm": "//usr/bin",
+        "cp": "//bin",
+        "cpio": "//bin",
+        "crc32": "//usr/bin",
+        "crond": "//usr/sbin",
+        "crontab": "//usr/bin",
+        "cryptpw": "//usr/bin",
+        "cttyhack": "//bin",
+        "cut": "//usr/bin",
+        "date": "//bin",
+        "dc": "//usr/bin",
+        "dd": "//bin",
+        "deallocvt": "//usr/bin",
+        "delgroup": "//usr/sbin",
+        "deluser": "//usr/sbin",
+        "depmod": "//sbin",
+        "df": "//bin",
+        "dhcprelay": "//usr/sbin",
+        "diff": "//usr/bin",
+        "dirname": "//usr/bin",
+        "dmesg": "//bin",
+        "dnsd": "//usr/sbin",
+        "dnsdomainname": "//bin",
+        "dos2unix": "//usr/bin",
+        "dpkg": "//usr/bin",
+        "dpkg-deb": "//usr/bin",
+        "du": "//usr/bin",
+        "dumpkmap": "//bin",
+        "dumpleases": "//usr/bin",
+        "echo": "//bin",
+        "ed": "//bin",
+        "egrep": "//bin",
+        "eject": "//usr/bin",
+        "env": "//usr/bin",
+        "envdir": "//usr/bin",
+        "envuidgid": "//usr/bin",
+        "ether-wake": "//usr/sbin",
+        "expand": "//usr/bin",
+        "expr": "//usr/bin",
+        "factor": "//usr/bin",
+        "fakeidentd": "//usr/sbin",
+        "fallocate": "//usr/bin",
+        "false": "//bin",
+        "fatattr": "//bin",
+        "fbset": "//usr/sbin",
+        "fdflush": "//bin",
+        "fdformat": "//usr/sbin",
+        "fdisk": "//sbin",
+        "fgconsole": "//usr/bin",
+        "fgrep": "//bin",
+        "find": "//usr/bin",
+        "findfs": "//sbin",
+        "flock": "//usr/bin",
+        "fold": "//usr/bin",
+        "free": "//usr/bin",
+        "freeramdisk": "//sbin",
+        "fsck": "//sbin",
+        "fsck.minix": "//sbin",
+        "fsfreeze": "//usr/sbin",
+        "fstrim": "//sbin",
+        "fsync": "//bin",
+        "ftpd": "//usr/sbin",
+        "ftpget": "//usr/bin",
+        "ftpput": "//usr/bin",
+        "fuser": "//usr/bin",
+        "getfattr": "//usr/bin",
+        "getopt": "//bin",
+        "getty": "//sbin",
+        "grep": "//bin",
+        "groups": "//usr/bin",
+        "gunzip": "//bin",
+        "gzip": "//bin",
+        "halt": "//sbin",
+        "hd": "//usr/bin",
+        "head": "//usr/bin",
+        "hexdump": "//usr/bin",
+        "hostid": "//usr/bin",
+        "hostname": "//bin",
+        "httpd": "//usr/sbin",
+        "hush": "//bin",
+        "i2cdetect": "//usr/sbin",
+        "i2cdump": "//usr/sbin",
+        "i2cget": "//usr/sbin",
+        "i2cset": "//usr/sbin",
+        "i2ctransfer": "//usr/sbin",
+        "id": "//usr/bin",
+        "ifconfig": "//sbin",
+        "ifdown": "//sbin",
+        "ifenslave": "//sbin",
+        "ifplugd": "//usr/sbin",
+        "ifup": "//sbin",
+        "insmod": "//sbin",
+        "install": "//usr/bin",
+        "ionice": "//bin",
+        "iostat": "//bin",
+        "ip": "//sbin",
+        "ipaddr": "//sbin",
+        "ipcalc": "//bin",
+        "ipcrm": "//usr/bin",
+        "ipcs": "//usr/bin",
+        "iplink": "//sbin",
+        "ipneigh": "//sbin",
+        "iproute": "//sbin",
+        "iprule": "//sbin",
+        "iptunnel": "//sbin",
+        "kbd_mode": "//bin",
+        "kill": "//bin",
+        "killall": "//usr/bin",
+        "killall5": "//usr/sbin",
+        "klogd": "//sbin",
+        "last": "//usr/bin",
+        "less": "//usr/bin",
+        "link": "//bin",
+        "linux32": "//bin",
+        "linux64": "//bin",
+        "ln": "//bin",
+        "loadfont": "//usr/sbin",
+        "loadkmap": "//sbin",
+        "logger": "//usr/bin",
+        "login": "//bin",
+        "logname": "//usr/bin",
+        "logread": "//sbin",
+        "losetup": "//sbin",
+        "lpd": "//usr/sbin",
+        "lpq": "//usr/bin",
+        "lpr": "//usr/bin",
+        "ls": "//bin",
+        "lsattr": "//bin",
+        "lsmod": "//sbin",
+        "lsof": "//usr/bin",
+        "lspci": "//usr/bin",
+        "lsscsi": "//usr/bin",
+        "lsusb": "//usr/bin",
+        "lzcat": "//usr/bin",
+        "lzma": "//usr/bin",
+        "lzop": "//bin",
+        "makedevs": "//sbin",
+        "man": "//usr/bin",
+        "md5sum": "//usr/bin",
+        "mdev": "//sbin",
+        "mesg": "//usr/bin",
+        "microcom": "//usr/bin",
+        "mim": "//usr/sbin",
+        "mkdir": "//bin",
+        "mkdosfs": "//sbin",
+        "mke2fs": "//sbin",
+        "mkfifo": "//usr/bin",
+        "mkfs.ext2": "//sbin",
+        "mkfs.minix": "//sbin",
+        "mkfs.vfat": "//sbin",
+        "mknod": "//bin",
+        "mkpasswd": "//usr/bin",
+        "mkswap": "//sbin",
+        "mktemp": "//bin",
+        "modinfo": "//sbin",
+        "modprobe": "//sbin",
+        "more": "//bin",
+        "mount": "//bin",
+        "mountpoint": "//bin",
+        "mpstat": "//bin",
+        "mt": "//bin",
+        "mv": "//bin",
+        "nameif": "//sbin",
+        "nanddump": "//usr/sbin",
+        "nandwrite": "//usr/sbin",
+        "nbd-client": "//usr/sbin",
+        "nc": "//usr/bin",
+        "netstat": "//bin",
+        "nice": "//bin",
+        "nl": "//usr/bin",
+        "nmeter": "//usr/bin",
+        "nohup": "//usr/bin",
+        "nologin": "//usr/sbin",
+        "nproc": "//usr/bin",
+        "nslookup": "//usr/bin",
+        "ntpd": "//usr/sbin",
+        "od": "//usr/bin",
+        "openvt": "//usr/bin",
+        "partprobe": "//usr/sbin",
+        "passwd": "//usr/bin",
+        "paste": "//usr/bin",
+        "patch": "//usr/bin",
+        "pgrep": "//usr/bin",
+        "pidof": "//bin",
+        "ping": "//bin",
+        "ping6": "//bin",
+        "pipe_progress": "//bin",
+        "pivot_root": "//sbin",
+        "pkill": "//usr/bin",
+        "pmap": "//usr/bin",
+        "poweroff": "//sbin",
+        "powertop": "//usr/sbin",
+        "printenv": "//bin",
+        "printf": "//usr/bin",
+        "ps": "//bin",
+        "pscan": "//usr/bin",
+        "pstree": "//usr/bin",
+        "pwd": "//bin",
+        "pwdx": "//usr/bin",
+        "raidautorun": "//sbin",
+        "rdate": "//usr/sbin",
+        "rdev": "//usr/sbin",
+        "readahead": "//usr/sbin",
+        "readlink": "//usr/bin",
+        "readprofile": "//usr/sbin",
+        "realpath": "//usr/bin",
+        "reboot": "//sbin",
+        "remove-shell": "//usr/sbin",
+        "renice": "//usr/bin",
+        "reset": "//usr/bin",
+        "resize": "//usr/bin",
+        "resume": "//bin",
+        "rev": "//bin",
+        "rm": "//bin",
+        "rmdir": "//bin",
+        "rmmod": "//sbin",
+        "route": "//sbin",
+        "rpm": "//bin",
+        "rpm2cpio": "//usr/bin",
+        "run-init": "//sbin",
+        "run-parts": "//bin",
+        "runlevel": "//sbin",
+        "rx": "//usr/bin",
+        "script": "//usr/bin",
+        "scriptreplay": "//bin",
+        "sed": "//bin",
+        "seedrng": "//usr/sbin",
+        "seq": "//usr/bin",
+        "setarch": "//bin",
+        "setconsole": "//sbin",
+        "setfattr": "//usr/bin",
+        "setfont": "//usr/sbin",
+        "setkeycodes": "//usr/bin",
+        "setlogcons": "//usr/sbin",
+        "setpriv": "//bin",
+        "setserial": "//bin",
+        "setsid": "//usr/bin",
+        "setuidgid": "//usr/bin",
+        "sh": "//bin",
+        "sha1sum": "//usr/bin",
+        "sha256sum": "//usr/bin",
+        "sha3sum": "//usr/bin",
+        "sha512sum": "//usr/bin",
+        "showkey": "//usr/bin",
+        "shred": "//usr/bin",
+        "shuf": "//usr/bin",
+        "slattach": "//sbin",
+        "sleep": "//bin",
+        "smemcap": "//usr/bin",
+        "softlimit": "//usr/bin",
+        "sort": "//usr/bin",
+        "split": "//usr/bin",
+        "ssl_client": "//usr/bin",
+        "start-stop-daemon": "//sbin",
+        "stat": "//bin",
+        "strings": "//usr/bin",
+        "stty": "//bin",
+        "su": "//bin",
+        "sulogin": "//sbin",
+        "sum": "//usr/bin",
+        "sv": "//usr/bin",
+        "svc": "//usr/bin",
+        "svok": "//usr/bin",
+        "switch_root": "//sbin",
+        "sync": "//bin",
+        "sysctl": "//sbin",
+        "syslogd": "//sbin",
+        "tac": "//usr/bin",
+        "tail": "//usr/bin",
+        "tar": "//bin",
+        "taskset": "//usr/bin",
+        "tcpsvd": "//usr/bin",
+        "tee": "//usr/bin",
+        "telnet": "//usr/bin",
+        "test": "//usr/bin",
+        "tftp": "//usr/bin",
+        "tftpd": "//usr/sbin",
+        "time": "//usr/bin",
+        "timeout": "//usr/bin",
+        "top": "//usr/bin",
+        "touch": "//bin",
+        "tr": "//usr/bin",
+        "traceroute": "//usr/bin",
+        "traceroute6": "//usr/bin",
+        "tree": "//usr/bin",
+        "true": "//bin",
+        "truncate": "//usr/bin",
+        "ts": "//usr/bin",
+        "tsort": "//usr/bin",
+        "tty": "//usr/bin",
+        "ttysize": "//usr/bin",
+        "tunctl": "//sbin",
+        "ubiattach": "//usr/sbin",
+        "ubidetach": "//usr/sbin",
+        "ubimkvol": "//usr/sbin",
+        "ubirename": "//usr/sbin",
+        "ubirmvol": "//usr/sbin",
+        "ubirsvol": "//usr/sbin",
+        "ubiupdatevol": "//usr/sbin",
+        "udhcpc": "//sbin",
+        "udhcpc6": "//usr/bin",
+        "udhcpd": "//usr/sbin",
+        "udpsvd": "//usr/bin",
+        "uevent": "//sbin",
+        "umount": "//bin",
+        "uname": "//bin",
+        "unexpand": "//usr/bin",
+        "uniq": "//usr/bin",
+        "unix2dos": "//usr/bin",
+        "unlink": "//usr/bin",
+        "unlzma": "//usr/bin",
+        "unxz": "//usr/bin",
+        "unzip": "//usr/bin",
+        "uptime": "//usr/bin",
+        "users": "//usr/bin",
+        "usleep": "//bin",
+        "uudecode": "//usr/bin",
+        "uuencode": "//usr/bin",
+        "vconfig": "//sbin",
+        "vi": "//bin",
+        "vlock": "//usr/bin",
+        "volname": "//usr/bin",
+        "w": "//usr/bin",
+        "wall": "//usr/bin",
+        "watch": "//bin",
+        "watchdog": "//sbin",
+        "wc": "//usr/bin",
+        "wget": "//usr/bin",
+        "which": "//usr/bin",
+        "who": "//usr/bin",
+        "whoami": "//usr/bin",
+        "whois": "//usr/bin",
+        "xargs": "//usr/bin",
+        "xxd": "//usr/bin",
+        "xz": "//usr/bin",
+        "xzcat": "//usr/bin",
+        "yes": "//usr/bin",
+        "zcat": "//bin",
+        "zcip": "//sbin"
+      },
+      "selected_install_paths": {
+        "sh": "//bin/sh",
+        "hush": "//bin/hush",
+        "awk": "//usr/bin/awk",
+        "wget": "//usr/bin/wget",
+        "httpd": "//usr/sbin/httpd",
+        "mount": "//bin/mount",
+        "umount": "//bin/umount",
+        "ip": "//sbin/ip",
+        "mktemp": "//bin/mktemp",
+        "cat": "//bin/cat",
+        "grep": "//bin/grep",
+        "sed": "//bin/sed",
+        "cut": "//usr/bin/cut",
+        "tail": "//usr/bin/tail",
+        "head": "//usr/bin/head",
+        "tr": "//usr/bin/tr",
+        "date": "//bin/date",
+        "printf": "//usr/bin/printf",
+        "echo": "//bin/echo",
+        "uname": "//bin/uname",
+        "chmod": "//bin/chmod",
+        "mkdir": "//bin/mkdir",
+        "hostname": "//bin/hostname",
+        "setsid": "//usr/bin/setsid",
+        "cttyhack": "//bin/cttyhack",
+        "clear": "//usr/bin/clear",
+        "ps": "//bin/ps",
+        "ls": "//bin/ls",
+        "wc": "//usr/bin/wc",
+        "find": "//usr/bin/find",
+        "test": "//usr/bin/test",
+        "[": "//usr/bin/[",
+        "[[": "//usr/bin/[[",
+        "kill": "//bin/kill",
+        "sleep": "//bin/sleep",
+        "rm": "//bin/rm",
+        "mv": "//bin/mv",
+        "cp": "//bin/cp",
+        "tar": "//bin/tar",
+        "gzip": "//bin/gzip",
+        "gunzip": "//bin/gunzip",
+        "vi": "//bin/vi",
+        "top": "//usr/bin/top",
+        "free": "//usr/bin/free",
+        "netstat": "//bin/netstat",
+        "ifconfig": "//sbin/ifconfig",
+        "route": "//sbin/route",
+        "nslookup": "//usr/bin/nslookup",
+        "ping": "//bin/ping",
+        "telnet": "//usr/bin/telnet",
+        "nc": "//usr/bin/nc",
+        "ssl_client": "//usr/bin/ssl_client"
+      },
+      "notes": [
+        "applet 表是真实启用的 378 项，不是候选列表；运行时 --list 与静态表逐项一致",
+        "--install -s 需要 /bin /sbin /usr/bin /usr/sbin 存在；归档刻意包含空目录 /sbin /usr/bin /usr/sbin",
+        "脚本调用名均在安装后可见：/sbin/ip、/usr/sbin/httpd、/usr/bin/awk、/usr/bin/wget、/bin/mount、/bin/umount、/usr/bin/setsid 等"
+      ]
+    },
+    "execution": {
+      "kernel_package": "@tombl/linux@0.0.0-5220715e",
+      "vmlinux_wasm_bytes": 4324823,
+      "kernel_loader_evidence": "strings vendor/linux/vmlinux.wasm 含 arch/wasm/kernel/binfmt_wasm.c（另有 process.c、remote_vm.c、setup.c 等 12 条 arch/wasm/ 源文件路径）；内核以 binfmt_wasm 将 \\0asm 文件作为可执行程序加载（详见 runtime.md §3.5）",
+      "host_refs": [
+        {
+          "file": "mabbs-linux/vendor/linux/dist/wasm.js",
+          "lines": "3-8",
+          "fact": "允许的用户模块导入白名单：env.memory、linux.syscall、linux.get_thread_area、linux.copy_siginfo，与 busybox 导入表一一对应"
+        },
+        {
+          "file": "mabbs-linux/vendor/linux/dist/worker.js",
+          "lines": "47-53",
+          "fact": "call_start() 取 exports._start 调用；若 _start 直接返回则抛 Error(\"_start reached the end without exiting\")"
+        },
+        {
+          "file": "mabbs-linux/vendor/linux/dist/worker.js",
+          "lines": "55-78",
+          "fact": "用 env:{memory:context.memory} 与 linux:{syscall,get_thread_area,copy_siginfo} 实例化用户 wasm；syscall 调用内核 exports.syscall；用户实例切换时抛 HALT_USER 切换 call_entry"
+        }
+      ],
+      "observed": "Node 实机中 /bin/busybox、echo、awk、wget、httpd、status.cgi 正常执行；ps 显示 PID 1 {init} /bin/busybox sh /init"
+    }
+  },
+  "init": {
+    "file": "init",
+    "bytes": 888,
+    "lines": 35,
+    "sha256": "dfd6c834901c5796bfa21805cbd036ce3ce9edd251aaf2f7c85c814c5aad9b75",
+    "shebang": "#!/bin/busybox sh",
+    "steps": [
+      {
+        "line": 3,
+        "command": "/bin/busybox --install -s",
+        "effect": "创建 378 条指向 /bin/busybox 的 symlink（/bin 88、/sbin 63、/usr/bin 173、/usr/sbin 54）"
+      },
+      {
+        "line": 5,
+        "command": "mkdir -p /dev /proc /sys /tmp /home",
+        "effect": "/dev 由内核预建，其余创建；/root 也由内核预建"
+      },
+      {
+        "line": 6,
+        "command": "chmod 1777 /tmp",
+        "effect": "tmpfs 缓存与临时文件"
+      },
+      {
+        "line": 7,
+        "command": "mount -t proc proc /proc"
+      },
+      {
+        "line": 8,
+        "command": "mount -t sysfs sysfs /sys"
+      },
+      {
+        "line": 9,
+        "command": "mount -t devtmpfs devtmpfs /dev"
+      },
+      {
+        "line": 10,
+        "command": "mkdir -p /dev/pts"
+      },
+      {
+        "line": 11,
+        "command": "mount -t devpts devpts /dev/pts"
+      },
+      {
+        "line": 12,
+        "command": "hostname Mayx-Blog"
+      },
+      {
+        "line": 13,
+        "command": "export PS1='...'",
+        "effect": "绿色双行提示符 ╭─root@Mayx-Blog [HH:MM] [~] / ╰─# "
+      },
+      {
+        "line": 14,
+        "command": "export TZ=CST-8",
+        "effect": "UTC+8（POSIX TZ 符号相反）"
+      },
+      {
+        "line": 15,
+        "command": "export PATH=/bin:/sbin:/usr/bin:/usr/sbin"
+      },
+      {
+        "line": 16,
+        "command": "export HOME=/root"
+      },
+      {
+        "line": 18,
+        "command": "ip link set lo up"
+      },
+      {
+        "line": 19,
+        "command": "ifc=$(ls /sys/class/net 2>/dev/null | grep -v '^lo$' | head -n1)",
+        "effect": "实测选到 eth0"
+      },
+      {
+        "line": 21,
+        "command": "ip link set \"$ifc\" up"
+      },
+      {
+        "line": 22,
+        "command": "ip addr add 10.0.2.15/24 dev \"$ifc\""
+      },
+      {
+        "line": 23,
+        "command": "ip route add default via 10.0.2.2 dev \"$ifc\""
+      },
+      {
+        "line": 24,
+        "command": "echo \"nameserver 10.0.2.2\" > /etc/resolv.conf"
+      },
+      {
+        "line": 26,
+        "command": "echo \"[net] 未找到网卡，网络不可用\"",
+        "when": "no NIC"
+      },
+      {
+        "line": 29,
+        "command": "blog",
+        "effect": "彩色帮助作为启动横幅"
+      },
+      {
+        "line": 30,
+        "command": "httpd -h /var/www/html",
+        "effect": "BusyBox httpd 自行 daemonize；实测 PID 56，监听 0.0.0.0:80"
+      },
+      {
+        "line": 31,
+        "command": "cd /root"
+      },
+      {
+        "line": 34,
+        "command": "setsid cttyhack sh </dev/hvc0 >/dev/hvc0 2>&1",
+        "effect": "每轮新会话、抢占 hvc0 为控制终端并 exec sh；退出后循环重启"
+      }
+    ],
+    "env": {
+      "PS1_raw": "\\[\\e[32m\\]╭─\\[\\e[1;32m\\]\\u@\\h \\[\\e[0m\\][\\A] \\[\\e[1;31m\\][\\[\\e[33m\\]\\w\\[\\e[1;31m\\]]\\n\\[\\e[0;32m\\]╰─\\[\\e[0m\\]\\$ ",
+      "TZ": "CST-8",
+      "PATH": "/bin:/sbin:/usr/bin:/usr/sbin",
+      "HOME": "/root",
+      "hostname": "Mayx-Blog"
+    },
+    "network": {
+      "host_ip": "10.0.2.15/24",
+      "gateway": "10.0.2.2",
+      "dns": "10.0.2.2",
+      "iface": "eth0 (first non-lo in /sys/class/net)",
+      "mode": "static; no DHCP"
+    },
+    "boot_artifacts": {
+      "resolv_conf": "nameserver 10.0.2.2",
+      "boot_splash": "blog help printed on every boot",
+      "interactive_tty": "/dev/hvc0",
+      "httpd_pid_sample": 56,
+      "shell_pid_sample": 57
+    }
+  },
+  "commands": {
+    "about": {
+      "file": "bin/about",
+      "bytes": 104,
+      "lines": 3,
+      "purpose": "显示博客信息（humans.txt）",
+      "code_key_lines": [
+        "wget -qO - http://mabbs.github.io/humans.txt || echo \"Error: 无法获取 humans.txt\"",
+        "echo \"\""
+      ],
+      "endpoint": "http://mabbs.github.io/humans.txt（宿主网关 forceHttps 升级），实测内容为作者/致谢/站点信息",
+      "behavior": "输出 humans.txt；失败打印中文 Error 再补空行；无缓存、无参数"
+    },
+    "blog": {
+      "file": "bin/blog",
+      "bytes": 1288,
+      "lines": 31,
+      "purpose": "彩色帮助/启动横幅",
+      "behavior": "Bash 风格 printf + ANSI（RED/GREEN/YELLOW/CYAN/BOLD/RESET 实为 printf 解释的 \\033 字面量）；init:29 无参调用，因此每次启动打印整块帮助",
+      "sections": [
+        "Mayx Blog Command Line Tool",
+        "可用命令：blog/list [N]/show N/open N/comment N/about",
+        "示例：list 5、show 1、open 3"
+      ]
+    },
+    "fetch_articles": {
+      "file": "bin/fetch_articles",
+      "bytes": 547,
+      "lines": 16,
+      "purpose": "把博客文章索引取到 /tmp/articles",
+      "host_js": "fetch('https://mabbs.github.io/search.json').then(raw=>raw.json()).then(raw=>{var posts=Array.isArray(raw)?raw:(raw.posts||[]); ... lines += (i+1)+'|'+(posts[i].date||'')+'|'+(posts[i].url||'')+'|'+(posts[i].title||'')+'\\n'; return lines;})",
+      "stdout_banner": "正在获取文章列表...",
+      "cache_format": {
+        "file": "/tmp/articles",
+        "line_format": "<1-based index>|<date>|<url>|<title>\\n",
+        "fields": [
+          "num",
+          "date",
+          "url",
+          "title"
+        ],
+        "empty_fallback": "raw.posts || []"
+      },
+      "live_snapshot": {
+        "url": "https://mabbs.github.io/search.json",
+        "http": 200,
+        "bytes": 1535993,
+        "type": "array",
+        "posts": 184,
+        "first": {
+          "num": 1,
+          "date": "2026/12/01",
+          "url": "/2026/12/01/ai.html",
+          "title": "最近使用AI的经历和感受"
+        },
+        "last": {
+          "num": 184,
+          "date": "2015/02/23",
+          "url": "/2015/02/23/diary.html",
+          "title": "2015.2.23日记"
+        },
+        "note": "search.json 每项还含 content 全文、category、tags；脚本只取 date/url/title"
+      },
+      "failure_mode": "宿主 evalJS 捕获异常返回 \"Error: ...\" 文本且 HTTP 200；会写入 /tmp/articles 使缓存被非索引内容污染；jsexec 退出码为 wget 的 0"
+    },
+    "list": {
+      "file": "bin/list",
+      "bytes": 1079,
+      "lines": 40,
+      "purpose": "分页列出文章",
+      "usage": "list [N]（N 默认 1；非数字报错 exit 1）",
+      "cache": "/tmp/articles（缺失或空先 fetch_articles）",
+      "page_size": 10,
+      "selection": "[ \"$num\" -gt \"$((($N-1)*10))\" ] && [ \"$num\" -le \"$((($N-1)*10+10))\" ]",
+      "row_format": "<num>. [<date>] <title>（num 黄、date 青、title 粗体）",
+      "footer": "总共 <total> 篇文章，当前第 <N> 页，共 <ceil(total/10)> 页；提示 show/open/comment",
+      "live_snapshot": "184 篇 → 19 页；第 1 页 1..10",
+      "edge_cases": [
+        "list 0 不报错但不显示条目，页脚显示当前第 0 页",
+        "超页只显示页脚",
+        "前导零 08/09 的 ash 算术行为未实测"
+      ]
+    },
+    "show": {
+      "file": "bin/show",
+      "bytes": 965,
+      "lines": 36,
+      "purpose": "查看文章 Markdown（原始 md → mdhl 高亮）",
+      "usage": "show N",
+      "cache": "/tmp/articles",
+      "url_build": {
+        "dateDash": "echo \"$adate\" | tr '/' '-'",
+        "slug": "echo \"$aurl\" | sed 's#.*/##; s/\\.html$//'",
+        "template": "http://raw.githubusercontent.com/Mabbs/mabbs.github.io/refs/heads/master/_posts/${dateDash}-${slug}.md"
+      },
+      "live_snapshot": {
+        "article": 1,
+        "md_url": "https://raw.githubusercontent.com/Mabbs/mabbs.github.io/refs/heads/master/_posts/2026-12-01-ai.md",
+        "http": 200,
+        "bytes": 15259
+      },
+      "pipeline": "wget -qO - \"$mdUrl\" | mdhl || echo \"Error: 无法获取 $mdUrl\"",
+      "quirk": "管道退出码取 mdhl（通常 0）；wget 失败时可能不打印 Error，只显示标题/日期和空正文；未断网实测"
+    },
+    "open": {
+      "file": "bin/open",
+      "bytes": 946,
+      "lines": 39,
+      "purpose": "在宿主浏览器新标签打开文章",
+      "usage": "open N",
+      "cache": "/tmp/articles",
+      "host_js": "var aurl = '<aurl>'; var fullUrl = 'https://mabbs.github.io' + aurl; if (window.open(fullUrl)) { '已打开: ' + fullUrl; } else { '浏览器阻止了弹出窗口，请允许弹出窗口以打开文章'; }",
+      "prints": [
+        "正在打开: <title>"
+      ],
+      "quirks": [
+        "jsexec 异步调用，脱离用户手势，弹窗易被浏览器拦截",
+        "$aurl 未做 JS 转义直接放进单引号字符串",
+        "假设 aurl 是相对路径 /YYYY/MM/DD/slug.html"
+      ]
+    },
+    "comment": {
+      "file": "bin/comment",
+      "bytes": 2530,
+      "lines": 69,
+      "purpose": "获取第 N 篇文章的 Gitalk 评论（GitHub Issues → comments）",
+      "usage": "comment N",
+      "cache": "/tmp/articles",
+      "auth": {
+        "location": "bin/comment:32",
+        "scheme": "Basic",
+        "header_value_prefix": "Basic MzY1NTdh…",
+        "base64_length": 84,
+        "decoded_length": 61,
+        "decoded_shape": "20 字符 id : 40 字符 secret（形似 GitHub OAuth App client_id:client_secret）",
+        "sensitive": true,
+        "redacted": true,
+        "note": "值随公开仓库发布；建议撤销/轮换，网站勿展示；本次分析未使用该凭据发请求"
+      },
+      "label_rule": "Gitalk,${aurl%.html}",
+      "issues_api": "http://api.github.com/repos/Mabbs/mabbs.github.io/issues?labels=<label，仅空格转 %20>",
+      "issues_parse_js": "var raw = <issues.json>; var issues = Array.isArray(raw) ? raw : []; if (!issues.length) { ''; } else { issues[0].comments_url.replace('https://', 'http://') || ''; }",
+      "comments_parse_js": "var raw = <comments.json>; var out=''; var cs = Array.isArray(raw) ? raw : []; if (!cs.length) out='该文章暂无评论'; else for each c: out += '----\\n作者: ' + (c.user && c.user.login ? c.user.login : 'unknown') + '\\n时间: ' + (c.created_at || '') + '\\n' + c.body + '\\n'; out;",
+      "output_format": "----\\n作者: <login>\\n时间: <created_at>\\n<body>\\n",
+      "temp_files": [
+        "/tmp/issues.json",
+        "/tmp/comments.json",
+        "/tmp/_comment_issues_$$.js",
+        "/tmp/_comment_comments_$$.js"
+      ],
+      "no_comment_message": "未找到对应的 Issue（无评论）",
+      "not_found_message": "错误: 找不到第 N 篇文章",
+      "live_snapshot": {
+        "label": "Gitalk,/2026/12/01/ai",
+        "api": "https://api.github.com/repos/Mabbs/mabbs.github.io/issues?labels=Gitalk,/2026/12/01/ai",
+        "http": 200,
+        "issues_returned": 1,
+        "issue": {
+          "number": 214,
+          "title": "最近使用AI的经历和感受 | Mayx的博客",
+          "comments": 5,
+          "comments_url": "https://api.github.com/repos/Mabbs/mabbs.github.io/issues/214/comments",
+          "state": "open"
+        },
+        "rewritten_comments_url": "http://api.github.com/repos/Mabbs/mabbs.github.io/issues/214/comments",
+        "auth_used_for_probe": false
+      },
+      "quirks": [
+        "issues/comments API 返回错误对象时 Array.isArray 为假 → 被当作无评论/暂无评论",
+        "未设 per_page，GitHub REST 默认每页 30 条；评论 >30 只显示第一页",
+        "fixed /tmp/issues.json 与 /tmp/comments.json",
+        "heredoc 用临时 JS 文件规避 busybox ash { } | heredoc 解析坑（作者注释 :37）"
+      ]
+    },
+    "jsexec": {
+      "file": "bin/jsexec",
+      "bytes": 546,
+      "lines": 14,
+      "purpose": "在网关的 jsexec HTTP 服务上执行 JS，结果输出到 stdout；旧实现为 /dev/jsexec 设备",
+      "env_overrides": {
+        "JSEXEC_HOST": "10.0.2.2",
+        "JSEXEC_PORT": "20728"
+      },
+      "behavior": [
+        "TMP=\"$(mktemp)\"",
+        "cat > \"$TMP\" 读 stdin",
+        "wget -q -O - --post-file=\"$TMP\" \"http://${JSEXEC_HOST}:${JSEXEC_PORT}/\" 2>/dev/null",
+        "RC=$?；rm -f \"$TMP\"；exit $RC"
+      ],
+      "exit_code": "wget 的退出码",
+      "stderr": "丢弃",
+      "transport": "明文 HTTP POST 到网关 IP 20728，直接命中 host 的 execHandler（不是 80 代理）",
+      "host_side": "见 host_bridge.evalJS / execHandler"
+    },
+    "curl": {
+      "file": "bin/curl",
+      "bytes": 1148,
+      "lines": 36,
+      "purpose": "curl 常用参数 → BusyBox wget 参数翻译层，最终 exec wget",
+      "flag_map": [
+        {
+          "-s": "-q"
+        },
+        {
+          "-v": "-S"
+        },
+        {
+          "-o FILE": "-O FILE（消费下一个参数）"
+        },
+        {
+          "-O": "忽略（wget 默认远程文件名）"
+        },
+        {
+          "-I": "--spider -S"
+        },
+        {
+          "-L": "忽略（wget 默认跟随重定向）"
+        },
+        {
+          "-A UA": "-U UA（消费下一个参数）"
+        },
+        {
+          "-H HDR": "--header=HDR（消费下一个参数）"
+        },
+        {
+          "-d DATA": "--post-data=DATA；多次 -d 用 sed s/\\(--post-data=.*\\)/\\1\\&$1/ 追加 &DATA"
+        },
+        {
+          "-X METHOD": "警告并忽略方法（消费参数）；警告: wget 不支持 -X/--method，已忽略（stderr）"
+        },
+        {
+          "-* 其他": "忽略未知选项 <opt>（stderr），不消费后续值"
+        }
+      ],
+      "url_handling": "第一个非 - 参数为 URL；若 wget_args 不含 -O 与 --spider，则自动补 -O-；然后 exec wget $wget_args -- \"$1\"；后续参数不解析",
+      "no_url_error": "错误：需要提供 URL（stderr，exit 1）",
+      "quirks": [
+        "$wget_args 未加引号展开：含空格的 header/post-data/文件名会被分词、可能 glob",
+        "-H \"Authorization: Bearer x\" 会被拆坏",
+        "只处理第一个 URL；flags 需在 URL 前",
+        "-X 被忽略可能让调用方误以为改变了方法",
+        "-d 的 sed 替换对 / & 反斜杠等字符敏感"
+      ],
+      "live_tests": [
+        {
+          "cmd": "curl -s http://127.0.0.1/ | head -n 3",
+          "result": "<!DOCTYPE html> / <html lang=\"zh-CN\"> / <head>"
+        },
+        {
+          "cmd": "curl -s -I http://127.0.0.1/ 2>&1 | head -n 9",
+          "result": "HTTP/1.1 200 OK + Date/Connection/Content-type/Accept-Ranges/Last-Modified/ETag/Content-Length: 11877"
+        },
+        {
+          "cmd": "curl -s -o /tmp/idx.html http://127.0.0.1/; wc -c /tmp/idx.html",
+          "result": "11877 /tmp/idx.html"
+        },
+        {
+          "cmd": "curl -s -Z http://127.0.0.1/ 2>&1 | head -n 2",
+          "result": "忽略未知选项 -Z；随后正常取回 <!DOCTYPE html>"
+        }
+      ]
+    },
+    "mdhl": {
+      "file": "bin/mdhl",
+      "bytes": 9196,
+      "lines": 261,
+      "purpose": "awk Markdown → ANSI 高亮器（最大脚本、第二大文本文件、第三大常规文件）",
+      "shebang": "#!/usr/bin/awk -f",
+      "invocation": "show 通过管道调用；也可 mdhl < file.md",
+      "ansi": {
+        "RESET": "ESC[0m",
+        "BOLD": "ESC[1m",
+        "DIM": "ESC[2m",
+        "ITALIC": "ESC[3m",
+        "UNDERLINE": "ESC[4m",
+        "STRIKE": "ESC[9m",
+        "colors": "RED 31, GREEN 32, YELLOW 33, BLUE 34, MAGENTA 35, CYAN 36, WHITE 37"
+      },
+      "placeholders": {
+        "\\001": "P_RESET",
+        "\\002": "P_BOLD",
+        "\\003": "P_DIM",
+        "\\004": "P_ITALIC",
+        "\\005": "P_UNDERLINE",
+        "\\006": "P_STRIKE",
+        "\\007": "P_RED",
+        "\\010": "P_GREEN",
+        "\\013": "P_YELLOW",
+        "\\014": "P_BLUE",
+        "\\016": "P_MAGENTA",
+        "\\017": "P_CYAN",
+        "\\020": "P_WHITE",
+        "\\023": "P_CODE_MARK",
+        "\\024": "P_BOLDYEL",
+        "\\025": "P_CODEYEL"
+      },
+      "style_ansi": {
+        "P_BOLD": "BOLD",
+        "P_BOLDYEL": "BOLD YELLOW",
+        "P_ITALIC": "ITALIC",
+        "P_UNDERLINE": "UNDERLINE",
+        "P_STRIKE": "STRIKE DIM RED",
+        "P_CODEYEL": "DIM YELLOW",
+        "P_RED": "RED",
+        "P_GREEN": "GREEN",
+        "P_YELLOW": "YELLOW",
+        "P_BLUE": "BLUE",
+        "P_MAGENTA": "MAGENTA",
+        "P_CYAN": "CYAN",
+        "P_WHITE": "WHITE",
+        "P_DIM": "DIM"
+      },
+      "max_line_length": 5000,
+      "unused": "STYLE_START_MARKS（:55-56）定义后未使用",
+      "block_rules": [
+        {
+          "input": "``` 或 ~~~ 开头（trimmed）",
+          "output": "翻转 in_code；围栏行 DIM；不校验语言/闭合/配对"
+        },
+        {
+          "input": "in_code 内",
+          "output": "WHITE 原样（不做行内解析）"
+        },
+        {
+          "input": "空行/纯空白",
+          "output": "原样"
+        },
+        {
+          "input": "# .. ###### + 空格",
+          "output": "H1 BOLD RED; H2 BOLD GREEN; H3 BOLD YELLOW; H4 BOLD BLUE; H5 BOLD MAGENTA; H6+ BOLD CYAN；整行原样，不做行内"
+        },
+        {
+          "input": "去空格后 ---+ / ***+ / ___+",
+          "output": "DIM MAGENTA 整行"
+        },
+        {
+          "input": "> 开头",
+          "output": "DIM BLUE 整行，不做行内"
+        },
+        {
+          "input": "-/*/+ + 空格",
+          "output": "缩进 + BOLD GREEN 符号 + RESET + 空格 + inline_highlight(rest)"
+        },
+        {
+          "input": "N. + 空格",
+          "output": "缩进 + BOLD YELLOW 标记 + RESET + 空格 + inline_highlight(rest)"
+        },
+        {
+          "input": "其他",
+          "output": "inline_highlight(rawline)"
+        }
+      ],
+      "inline_order": [
+        "1 提取并保护行内代码 `[^`]+` → P_CODE_MARK cnt P_CODE_MARK",
+        "2 图片 ![alt](url) → BOLD+R, \"IMAGE:\", 下划线 alt, DIM \"(\" + CYAN url + DIM \")\"",
+        "3 链接 [text](url) → UNDERLINE + OSC 8 + text + 关闭 OSC 8 + RESET；相对 URL 补 https://mabbs.github.io",
+        "4 粗体 **…** / __…__ → P_BOLDYEL",
+        "5 斜体 *…* → P_ITALIC",
+        "6 删除线 ~~…~~ → P_STRIKE（STRIKE+DIM+RED）",
+        "7 还原代码 → P_CODEYEL + code + P_RESET",
+        "8 convert() 栈式占位符→ANSI；P_RESET 弹栈并重放剩余样式；末尾补 RESET"
+      ],
+      "sample_output": [
+        {
+          "input": "# H1",
+          "output_escaped": "\\u001b[1m\\u001b[31m# H1\\u001b[0m"
+        },
+        {
+          "input": "## H2",
+          "output_escaped": "\\u001b[1m\\u001b[32m## H2\\u001b[0m"
+        },
+        {
+          "input": "### H3",
+          "output_escaped": "\\u001b[1m\\u001b[33m### H3\\u001b[0m"
+        },
+        {
+          "input": "- item **bold** and *italic* and `code`",
+          "output_escaped": "\\u001b[1m\\u001b[32m-\\u001b[0m item \\u001b[1m\\u001b[33mbold\\u001b[0m and \\u001b[3mitalic\\u001b[0m and \\u001b[2m\\u001b[33mcode\\u001b[0m"
+        },
+        {
+          "input": "1. first [link](/2026/01/01/x.html) end",
+          "output_escaped": "\\u001b[1m\\u001b[33m1.\\u001b[0m first \\u001b[4m\\u001b]8;;https://mabbs.github.io/2026/01/01/x.html\\u001b\\link\\u001b]8;;\\u001b\\\\u001b[0m end"
+        },
+        {
+          "input": "> quote",
+          "output_escaped": "\\u001b[2m\\u001b[34m> quote\\u001b[0m"
+        },
+        {
+          "input": "![alt](https://x/y.png) ~~gone~~",
+          "output_note": "IMAGE: 粗红；alt 下划线；URL 青色；后接删除线 ESC[9m ESC[2m ESC[31m gone ESC[0m；图片/删除线嵌套处有冗余重复样式码但语义正确"
+        },
+        {
+          "input": "``` / code block **not bold** / ```",
+          "output_note": "围栏 ESC[2m + RESET；内容 ESC[37m 原样，粗体不解析"
+        }
+      ],
+      "limitations": [
+        "非完整 Markdown：无表格/任务列表/脚注/HTML 块/引用内行内/链接内嵌套图片",
+        "引用、标题、HR 不做行内高亮",
+        "围栏任意 ``` 或 ~~~ 都翻转、无闭合校验",
+        "占位符使用控制字符 \\001-\\025，正文含这些字符会被误解释",
+        "链接 URL 直接进 OSC 8，未转义控制序列；仅适用于受信 Markdown",
+        "xterm.js 对 OSC 8 的实际渲染未在浏览器验证"
+      ]
+    },
+    "connector": {
+      "file": "bin/connector",
+      "bytes": 2955,
+      "lines": 82,
+      "purpose": "guest 内 P2P 连接脚本：生成/接受 SDP token 并重配 eth0",
+      "dependencies": [
+        "jsexec",
+        "宿主 window.showLocalSdp / window.connectToPeer（webrtc-p2p.js:283-284）",
+        "BusyBox ip/grep/cut/tail/printf"
+      ],
+      "gateway_ip": "10.0.2.2",
+      "helper_functions": {
+        "extract_token": "grep -E '^[A-Za-z0-9+/]{20,}={0,2}$' | tail -1",
+        "extract_ip": "grep '^P2P_LOCAL_IP=' | tail -1 | cut -d= -f2",
+        "apply_ip": "ip addr flush dev eth0; ip addr add \"$_ip\"/24 dev eth0; ip route add default via 10.0.2.2 dev eth0 2>/dev/null"
+      },
+      "usage": [
+        "connector（无参：生成 OFFER）",
+        "connector '<TOKEN>'（带对端 token：连接）",
+        "参数 >1 → 打印用法 exit 1"
+      ],
+      "flows": {
+        "offer": [
+          "打印 [1/2] 生成 OFFER（宿主页面正在生成随机 IP 与 WebRTC 信令）...",
+          "OUT=$(echo \"showLocalSdp()\" | jsexec)",
+          "提取 IP 与 TOK；任一为空 → 打印 错误：未能从 showLocalSdp() 的输出中解析出 token / IP。原始输出： + OUT，exit 1",
+          "apply_ip \"$IP\"",
+          "打印 [2/2] 把下面这段命令复制给对端，让对端执行： 与 connector '<TOK>'"
+        ],
+        "connect": [
+          "打印 [1/2] 连接对端...",
+          "OUT=$(echo \"connectToPeer('$TOKEN')\" | jsexec)",
+          "若输出含 P2P_LOCAL_IP= → apply_ip \"$IP\"",
+          "NEWTOK=$(extract_token \"$OUT\")；若 NEWTOK 非空且 != TOKEN → 认为是应答方，打印 [2/2] 请把这段命令复制回发起方执行：  与 connector '<NEWTOK>'",
+          "否则打印 [2/2] 连接结果： + OUT"
+        ]
+      },
+      "host_functions": {
+        "showLocalSdp": "webrtc-p2p.js:204-227：生成随机 10.0.2.3–253 IP；RTCPeerConnection({iceServers:[]})；DataChannel \"p2p\" ordered:false maxRetransmits:0；makeToken（gzip+base64，含 sdp/role/ip）；返回 token+\"\\nP2P_LOCAL_IP=\"+myIp+\"\\n\"；设 gateway.guestIp=myIp、_guestIpExplicit=true",
+        "connectToPeer": "webrtc-p2p.js:229-280：按 token 内 role 区分；role=offer 时作 answerer 生成 answer token + P2P_LOCAL_IP=myIp；role=answer 时作 offerer 补全连接、等 DataChannel 打开（5s 超时），成功返回 connectedInfo()，失败 resetP2p() 并返回中文错误",
+        "connectedInfo": "webrtc-p2p.js:182-188：\"=== 已连接 ===\\n本机随机 IP: \"+myIp+\"\\n对端随机 IP: \"+peerIp+\"  ——  用  ping \"+peerIp+\"  或  curl http://\"+peerIp+\"  互访\"",
+        "randomGuestIp": "webrtc-p2p.js:61-73：10.0.2.3..253，避开 .2 网关与对端 IP；注释称避开 .0/.1/.2/.255"
+      },
+      "three_step_handshake": "A: connector → token_offer → 配 IP_A；B: connector '<token_offer>' → token_answer → 配 IP_B；A: connector '<token_answer>' → 已连接",
+      "data_plane": "WebRTC DataChannel 与 ethernetNetwork 交换机端口对插（L2 以太网隧道）；无 STUN/TURN；数据面不经网关；默认路由仍 10.0.2.2",
+      "quirk_static": "发起方最后一步若发生 myIp 与 peerIp 碰撞，connectToPeer 内重生成 myIp（webrtc-p2p.js:267-270），但 connectedInfo() 不含 P2P_LOCAL_IP= 前缀，connector.extract_ip 取空，shell 不重配；该分支从代码看也未更新 gateway.guestIp；未实测"
+    },
+    "mount_host": {
+      "file": "bin/mount_host",
+      "bytes": 327,
+      "lines": 10,
+      "purpose": "绑定宿主本地文件夹并挂载到 /mnt/host",
+      "steps": [
+        "echo 请在弹出的浏览器窗口里选择本地文件夹（若没有弹出，点击页面任意处）",
+        "result=$(echo 'window.mountHostFolder()' | jsexec)",
+        "若 result != \"ok\" → echo \"$result\"; exit 1",
+        "mkdir -p /mnt/host",
+        "mount -t virtiofs hostfs /mnt/host",
+        "echo 已绑定本地文件夹 → /mnt/host"
+      ],
+      "host_side": {
+        "window": "window.mountHostFolder = async function()（index.html:205-230）",
+        "picker": "window.showDirectoryPicker({id:\"wasm-linux-hostfs\", mode:\"readwrite\", startIn:\"documents\"})",
+        "attach": "hostfs.attach(directory)（hostfs.js:564-594）→ 查询/请求 readwrite 权限；若仅可读则 readOnly=true 仍可绑定；返回 {name,readOnly}",
+        "success_return": "ok",
+        "other_returns": [
+          "hostfs 未初始化（浏览器不支持 File System Access API）",
+          "已绑定 <name> → /mnt/host，先执行 umount_host 再换",
+          "已取消选择",
+          "打开文件夹失败：…",
+          "挂载失败：…"
+        ],
+        "device": "index.html:424-426 fileSystemDevice(hostfs.fs,{tag:\"hostfs\",cache:true})；HOSTFS_TAG=\"hostfs\"（index.html:182）；HOSTFS_SUPPORTED 检查 showDirectoryPicker 与 FileSystemDirectoryHandle（hostfs.js:626-628）"
+      },
+      "quirks": [
+        "顺序：先宿主 attach，再 guest mount；guest mount 失败会留下宿主已绑定状态",
+        "jsexec 异步，选择器可能缺用户手势；脚本提示点击页面任意处",
+        "非 Chromium 浏览器 hostfs 为 null → 返回未初始化",
+        "宿主返回文本不含换行时 $(...) 比较 ok 成立"
+      ]
+    },
+    "umount_host": {
+      "file": "bin/umount_host",
+      "bytes": 300,
+      "lines": 12,
+      "purpose": "卸载 /mnt/host 并通知宿主解绑",
+      "steps": [
+        "echo 正在解绑本地文件夹...",
+        "umount /mnt/host || { echo 解绑失败，请检查设备是否正在使用中; exit 1; }",
+        "result=$(echo 'window.unmountHostFolder()' | jsexec)",
+        "若 result != \"ok\" → echo \"$result\"; exit 1",
+        "echo 已解绑本地文件夹 → /mnt/host"
+      ],
+      "host_side": "window.unmountHostFolder（index.html:233-245）→ hostfs.detach()（hostfs.js:596-603）→ 清空 root handle/节点表、attached=false；返回 ok；未绑定返回 当前没有绑定本地文件夹；异常返回 卸载时写回改动失败：…",
+      "order": "先 guest umount，再宿主 detach",
+      "quirks": [
+        "umount 失败不会通知宿主，页面仍认为已绑定",
+        "guest umount 成功但宿主 detach 失败 → 状态不一致",
+        "detach 实际只是解绑：hostfs.js:597 注释称直写式数据早已落盘；index.html:232 的写回注释陈旧",
+        "不删除 /mnt/host 目录"
+      ]
+    },
+    "l": {
+      "file": "bin/l",
+      "bytes": 40,
+      "lines": 2,
+      "code": "exec /bin/busybox ls -CF \"$@\"",
+      "purpose": "ls -CF 封装"
+    },
+    "la": {
+      "file": "bin/la",
+      "bytes": 40,
+      "lines": 2,
+      "code": "exec /bin/busybox ls -la \"$@\"",
+      "purpose": "ls -la 封装"
+    },
+    "ll": {
+      "file": "bin/ll",
+      "bytes": 39,
+      "lines": 2,
+      "code": "exec /bin/busybox ls -l \"$@\"",
+      "purpose": "ls -l 封装"
+    },
+    "cls": {
+      "file": "bin/cls",
+      "bytes": 34,
+      "lines": 2,
+      "code": "exec /bin/busybox clear",
+      "purpose": "clear 封装（不转发参数）"
+    },
+    "p": {
+      "file": "bin/p",
+      "bytes": 36,
+      "lines": 2,
+      "code": "exec /bin/busybox ps \"$@\"",
+      "purpose": "ps 封装"
+    }
+  },
+  "host_bridge": {
+    "gateway_options_used_by_host_page": {
+      "gatewayIp": "10.0.2.2",
+      "gatewayMac": "randMac(): \"02:\"+5 random hex bytes（index.html:393-396,400）",
+      "syntheticIp": "203.0.113.1",
+      "forceHttps": true,
+      "execPort": 20728,
+      "fetch": "浏览器原生 fetch",
+      "debug": false,
+      "dnsPort_default": 53,
+      "guestIp_default": "10.0.2.15（proxyToGuest 目标；可由帧源地址自动学习，或由 WebRTC 显式指定）",
+      "default_corsProxy": "https://cors-anywhere.mayx.eu.org/?",
+      "default_dohWire": "https://dns.mayx.eu.org/dns-query"
+    },
+    "evalJS": {
+      "file": "mabbs-linux/fetch-network.js",
+      "lines": "78-86",
+      "code": "async function evalJS(src) { try { let r = (0, eval)(src); if (r && typeof r.then === \"function\") r = await r; return r === undefined || r === null ? \"\" : String(r); } catch (e) { return \"Error: \" + (e && e.message ? e.message : String(e)); } }",
+      "semantics": [
+        "间接 eval (0,eval)(src) → 页面全局作用域、非严格模式",
+        "Promise/thenable 会被 await",
+        "undefined/null → 空串；其余 String(result)",
+        "同步/异步异常 → \"Error: \" + message 字符串（HTTP 仍 200）",
+        "无超时、无沙箱、无审计、无参数校验"
+      ]
+    },
+    "execHandler": {
+      "file": "mabbs-linux/fetch-network.js",
+      "lines": "192-200",
+      "code": "async function execHandler(request) { const src = await request.text(); const result = await evalJS(src); return new Response(result, { status: 200, headers: { \"content-type\": \"text/plain; charset=utf-8\" } }); }",
+      "registration": "fetch-network.js:726 http.serve({ host: gw.gatewayIp, port: gw.execPort }, execHandler)；:724-725 的 port 80 代理与它分开，:728+ 443 TLS 终结"
+    },
+    "window_api": [
+      {
+        "name": "window.open",
+        "registered_by": "浏览器原生",
+        "used_by": "open:33",
+        "returns": "WindowProxy 或 null"
+      },
+      {
+        "name": "window.mountHostFolder",
+        "registered_by": "mabbs-linux/index.html:195-230",
+        "returns": "ok / 中文提示",
+        "used_by": "mount_host:3"
+      },
+      {
+        "name": "window.unmountHostFolder",
+        "registered_by": "mabbs-linux/index.html:233-245",
+        "returns": "ok / 中文提示",
+        "used_by": "umount_host:7"
+      },
+      {
+        "name": "window.showLocalSdp",
+        "registered_by": "mabbs-linux/webrtc-p2p.js:283",
+        "returns": "token + P2P_LOCAL_IP=…",
+        "used_by": "connector:48"
+      },
+      {
+        "name": "window.connectToPeer",
+        "registered_by": "mabbs-linux/webrtc-p2p.js:284",
+        "returns": "answer token + P2P_LOCAL_IP=… / 已连接信息 / 错误中文",
+        "used_by": "connector:66"
+      }
+    ],
+    "guest_callers": [
+      {
+        "script": "fetch_articles:5-16",
+        "js": "fetch(search.json).then(...)",
+        "purpose": "宿主原生 fetch 取文章索引"
+      },
+      {
+        "script": "open:30-38",
+        "js": "window.open(fullUrl)",
+        "purpose": "新标签打开文章"
+      },
+      {
+        "script": "comment:39-44,54-67",
+        "js": "内联数据解析（issues→comments_url；comments→文本）",
+        "purpose": "纯本地计算，不卡浏览器（comment:3 注释）"
+      },
+      {
+        "script": "connector:48,66",
+        "js": "showLocalSdp() / connectToPeer(token)",
+        "purpose": "WebRTC 信令"
+      },
+      {
+        "script": "mount_host:3",
+        "js": "window.mountHostFolder()",
+        "purpose": "选目录并 attach hostfs"
+      },
+      {
+        "script": "umount_host:7",
+        "js": "window.unmountHostFolder()",
+        "purpose": "detach hostfs"
+      }
+    ],
+    "trust_boundary": "访客内任意进程可访问 http://10.0.2.2:20728/ 执行任意页面 JS；设计上不是安全沙箱；exec 服务绑定网关 IP，虚拟链路外不可达"
+  },
+  "web": {
+    "httpd": {
+      "command": "httpd -h /var/www/html",
+      "applet_path": "/usr/sbin/httpd -> /bin/busybox",
+      "observed_process": "56 root 0:00 httpd -h /var/www/html",
+      "listen": "0.0.0.0:80",
+      "server_string": "busybox httpd/1.38.0.git（SERVER_SOFTWARE=busybox httpd/1.38.0.git 字符串）",
+      "docroot": "/var/www/html",
+      "files": [
+        "index.html (11877 B, 0644)",
+        "cgi-bin/status.cgi (3538 B, 0755)"
+      ],
+      "observed_index_response": {
+        "status": "HTTP/1.1 200 OK",
+        "headers": {
+          "Date": "Tue, 15 Dec 2026 08:31:46 GMT",
+          "Connection": "close",
+          "Content-type": "text/html",
+          "Accept-Ranges": "bytes",
+          "Last-Modified": "Tue, 15 Dec 2026 08:31:35 GMT",
+          "ETag": "\"6b20fae7-2e65\"",
+          "Content-Length": "11877"
+        }
+      },
+      "observed_cgi_response": {
+        "status": "HTTP/1.1 200 OK",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "transfer_bytes_reported_by_wget": 705
+      },
+      "host_reverse_proxy": "宿主顶栏链接 http/80/（index.html:150）；Service Worker 拦截 <base>/http/<port>/<path>，经 proxyToGuest(gateway,request) 连 guest 10.0.2.15:80（index.html:283-336）；详见 network-host"
+    },
+    "status_cgi": {
+      "file": "var/www/html/cgi-bin/status.cgi",
+      "bytes": 3538,
+      "lines": 121,
+      "sha256": "75f7077d9655d3abf351b8707e5c58a0c02252965d24cf1bd450b2094cc38afd",
+      "shebang": "#!/bin/sh",
+      "content_type_header": "Content-Type: application/json\\r\\n\\r\\n",
+      "fields": [
+        {
+          "json": "hostname",
+          "source": "uname -s -n -r -m 第 2 字段",
+          "lines": "5-7",
+          "sample": "Mayx-Blog"
+        },
+        {
+          "json": "kernel.name",
+          "source": "uname -s 第 1 字段",
+          "sample": "Linux"
+        },
+        {
+          "json": "kernel.release",
+          "source": "uname -r 第 3 字段",
+          "sample": "7.1.5"
+        },
+        {
+          "json": "kernel.machine",
+          "source": "uname -m 第 4 字段",
+          "sample": "wasm"
+        },
+        {
+          "json": "uptime.seconds",
+          "source": "/proc/uptime 首字段取整（${UP%.*}）",
+          "lines": "12-14",
+          "sample": 7
+        },
+        {
+          "json": "uptime.human",
+          "source": "整数除法 days/hours/mins → \"${days}d ${hours}h ${mins}m\"；不可读 unknown",
+          "lines": "15-18",
+          "sample": "0d 0h 0m"
+        },
+        {
+          "json": "cpu.cores",
+          "source": "grep -c \"^processor\" /proc/cpuinfo",
+          "lines": "21",
+          "sample": 2
+        },
+        {
+          "json": "load_average.1min/5min/15min",
+          "source": "/proc/loadavg 前 3 字段",
+          "lines": "24-27",
+          "sample": [
+            0.08,
+            0.02,
+            0.01
+          ]
+        },
+        {
+          "json": "memory.total_kb/free_kb/available_kb/swap_total_kb/swap_free_kb",
+          "source": "一次 awk 扫 /proc/meminfo 的 MemTotal/MemFree/MemAvailable/SwapTotal/SwapFree，eval 成 shell 变量",
+          "lines": "30-39",
+          "sample": {
+            "total_kb": 260096,
+            "free_kb": 196480,
+            "available_kb": 194112,
+            "swap_total_kb": 0,
+            "swap_free_kb": 0
+          }
+        },
+        {
+          "json": "network[]",
+          "source": "遍历 /sys/class/net/* 读 address/operstate/statistics/rx_bytes/tx_bytes；awk BEGIN 用 ip -o -4 addr show 的 $2/$4 补 ipv4 数组",
+          "lines": "42-88",
+          "sample": [
+            {
+              "name": "eth0",
+              "mac": "d2:43:0c:cd:e5:9e",
+              "state": "up",
+              "ipv4": [
+                "10.0.2.15/24"
+              ],
+              "rx_bytes": 0,
+              "tx_bytes": 0
+            },
+            {
+              "name": "lo",
+              "mac": "00:00:00:00:00:00",
+              "state": "unknown",
+              "ipv4": [
+                "127.0.0.1/8"
+              ],
+              "rx_bytes": 0,
+              "tx_bytes": 0
+            }
+          ]
+        }
+      ],
+      "network_awk": {
+        "cmd": "ip -o -4 addr show",
+        "parse": "iface=$2; sub(/:$/,\"\",iface); addr=$4; ip[iface] 累积 \"\"addr\"\" 逗号分隔",
+        "ordering": "/sys/class/net/* glob 字典序：eth0 在 lo 前",
+        "fallback": "无 ip 或 /sys/class/net 不存在 → NET_JSON='  \"network\": []'",
+        "note": "BusyBox ip 输出无尾冒号；sub 对 iproute2 样式兼容"
+      },
+      "ip_output_busybox_sample": [
+        "1: lo    inet 127.0.0.1/8 scope host lo\\       valid_lft forever preferred_lft forever",
+        "2: eth0    inet 10.0.2.15/24 scope global eth0\\       valid_lft forever preferred_lft forever"
+      ],
+      "sample_direct_output": "Content-Type: application/json\\r\\n\\r\\n + JSON（见 sample_json_direct）",
+      "sample_json_direct": {
+        "hostname": "Mayx-Blog",
+        "kernel": {
+          "name": "Linux",
+          "release": "7.1.5",
+          "machine": "wasm"
+        },
+        "uptime": {
+          "seconds": 7,
+          "human": "0d 0h 0m"
+        },
+        "cpu": {
+          "cores": 2
+        },
+        "load_average": {
+          "1min": 0.08,
+          "5min": 0.02,
+          "15min": 0.01
+        },
+        "memory": {
+          "total_kb": 260096,
+          "free_kb": 196480,
+          "available_kb": 194112,
+          "swap_total_kb": 0,
+          "swap_free_kb": 0
+        },
+        "network": [
+          {
+            "name": "eth0",
+            "mac": "d2:43:0c:cd:e5:9e",
+            "state": "up",
+            "ipv4": [
+              "10.0.2.15/24"
+            ],
+            "rx_bytes": 0,
+            "tx_bytes": 0
+          },
+          {
+            "name": "lo",
+            "mac": "00:00:00:00:00:00",
+            "state": "unknown",
+            "ipv4": [
+              "127.0.0.1/8"
+            ],
+            "rx_bytes": 0,
+            "tx_bytes": 0
+          }
+        ]
+      },
+      "sample_json_via_http_second_poll": {
+        "uptime": {
+          "seconds": 10,
+          "human": "0d 0h 0m"
+        },
+        "load_average": {
+          "1min": 0.07,
+          "5min": 0.02,
+          "15min": 0.0
+        },
+        "memory": {
+          "total_kb": 260096,
+          "free_kb": 196032,
+          "available_kb": 193664,
+          "swap_total_kb": 0,
+          "swap_free_kb": 0
+        },
+        "lo_rx_tx_bytes": 366
+      },
+      "notes": [
+        "先输出 Content-Type 头再输出 JSON；直接运行时终端会看到头+空行+JSON",
+        "网络对象字段含 name/mac/state/ipv4[]/rx_bytes/tx_bytes",
+        "ipv4 是 CIDR 字符串（含 /24、/8）而非裸地址",
+        "数值字段不加引号；固定值下无 JSON 转义风险",
+        "无 set -e；缺 /proc 文件多数有默认，但 /proc/cpuinfo 缺失时 cores 可能为 0",
+        "样本数值为 Node cpus:2、未接 hostfs 时的一次启动；非固定常量"
+      ]
+    },
+    "index_html": {
+      "file": "var/www/html/index.html",
+      "bytes": 11877,
+      "lines": 408,
+      "sha256": "7cd5d88bfd9e47c1e767e0e9591a8f3e37f868f5809211e24cf4ad45a15cd98d",
+      "title": "系统状态监控",
+      "lang": "zh-CN",
+      "external_dependencies": [],
+      "theme": {
+        "bg": "#0f172a",
+        "card": "#1e293b",
+        "text": "#f8fafc",
+        "muted": "#94a3b8",
+        "accent_blue": "#38bdf8",
+        "accent_green": "#4ade80",
+        "accent_warn": "#fbbf24",
+        "accent_danger": "#f87171",
+        "border": "#334155"
+      },
+      "api_url": "cgi-bin/status.cgi",
+      "poll_interval_ms": 5000,
+      "initial_dom": {
+        "hostname": "Loading...",
+        "status-text": "连接中",
+        "uptime": "-"
+      },
+      "cards": [
+        "系统信息：内核/版本/架构/CPU 核心",
+        "系统负载 (Load Average)：1 min / 5 min / 15 min",
+        "内存 (RAM)：已用/总量 + 进度条；Swap 交换区 + 进度条（总量 0 → 未启用）",
+        "网络接口：全宽卡片，逐项显示 name(state)/MAC/IPv4/RX|TX"
+      ],
+      "rendering": {
+        "hostname": "data.hostname || \"Unknown\"",
+        "uptime": "data.uptime?.human || \"-\"",
+        "kernel": "data.kernel?.name / release / machine",
+        "cores": "data.cpu.cores ? `${cores} 核` : \"-\"",
+        "loads": "data.load_average?.[\"1min\"|\"5min\"|\"15min\"]?.toFixed(2) ?? \"-\"",
+        "memory": "used = (total_kb - available_kb)*1024；total = total_kb*1024；ramPercent = ((used/total)*100).toFixed(0)；显示 `${formatBytes(used)} / ${formatBytes(total)} (${ramPercent}%)`；设置 #ram-bar 宽度",
+        "swap": "swapUsed=(swap_total_kb-swap_free_kb)*1024；total>0 显示百分比与条宽，否则文本 未启用、宽度 0%",
+        "network": "state===\"up\" 绿色否则 muted；IP 列表 join(\", \")，空则 无 IP；流量 RX/TX 经 formatBytes",
+        "online": "成功后移除 offline、文本 在线",
+        "failure": "catch: console.error('获取系统状态失败:', err); 加 offline; 文本 连接失败；保留旧值"
+      },
+      "formatBytes": "1024 进制；单位 B/KB/MB/GB/TB；0 → \"0 B\"；decimals 默认 1；parseFloat(...toFixed(dm))",
+      "live_rendered_sample": {
+        "hostname": "Mayx-Blog",
+        "uptime": "0d 0h 0m",
+        "kernel": "Linux / 7.1.5 / wasm",
+        "cpu": "2 核",
+        "load": [
+          "0.07",
+          "0.02",
+          "0.00"
+        ],
+        "ram": "64.9 MB / 254.0 MB (26%)",
+        "swap": "未启用",
+        "eth0": "up, d2:43:0c:cd:e5:9e, 10.0.2.15/24, RX 0 B | TX 0 B",
+        "lo": "unknown, 00:00:00:00:00:00, 127.0.0.1/8, RX 366 B | TX 366 B",
+        "note": "按样本 2 数值代入前端公式计算；页面未做浏览器截图验证"
+      }
+    }
+  },
+  "etc": {
+    "passwd": {
+      "content": "root:x:0:0:root:/root:/bin/sh",
+      "bytes": 30,
+      "mode": "0644"
+    },
+    "group": {
+      "content": "root:x:0:root",
+      "bytes": 14,
+      "mode": "0644"
+    },
+    "hosts": {
+      "content": "127.0.0.1\tlocalhost",
+      "bytes": 20,
+      "mode": "0644"
+    },
+    "resolv_conf": {
+      "in_archive": false,
+      "generated_by": "init:24",
+      "content": "nameserver 10.0.2.2",
+      "observed": true
+    },
+    "absent": [
+      "/etc/shadow",
+      "/etc/profile",
+      "/etc/inittab",
+      "/etc/httpd.conf",
+      "/etc/busybox.conf"
+    ],
+    "other_dirs": {
+      "/tmp": "init 创建，chmod 1777；tmpfs；缓存与临时文件",
+      "/root": "内核预建 0700 root:root；HOME",
+      "/home": "init 创建，空",
+      "/dev": "内核预建 0755，devtmpfs 覆盖；/dev/pts devpts 由 init 挂载",
+      "/mnt/host": "mount_host 时创建",
+      "/sbin,/usr/bin,/usr/sbin": "归档空目录，启动时填 symlink"
+    }
+  },
+  "data_flows": [
+    {
+      "name": "启动",
+      "steps": [
+        "index.html fetch initramfs.cpio",
+        "spawnMachine → vmlinux.wasm 解包 gzip+newc",
+        "内核预建 /dev /root → 执行 /init",
+        "--install -s 378 symlinks → 挂载 → 网络 → blog → httpd → shell loop"
+      ]
+    },
+    {
+      "name": "博客索引",
+      "steps": [
+        "list/show/open/comment 检查 /tmp/articles 非空",
+        "缺失 → fetch_articles → jsexec POST → 宿主 evalJS → fetch(search.json) → 184 行 → /tmp/articles"
+      ]
+    },
+    {
+      "name": "读文章正文",
+      "steps": [
+        "show N → /tmp/articles 查表 → 拼 raw.githubusercontent.com URL → wget（网关 forceHttps 升级）→ 原始 md → mdhl awk → ANSI 文本 → xterm"
+      ]
+    },
+    {
+      "name": "打开网页",
+      "steps": [
+        "open N → /tmp/articles → jsexec → window.open(\"https://mabbs.github.io\"+url) → 宿主浏览器新标签"
+      ]
+    },
+    {
+      "name": "评论",
+      "steps": [
+        "comment N → label=Gitalk,<url 去 .html> → wget issues API (Basic auth) → jsexec 解出 comments_url（https→http）→ wget comments API → jsexec 拼文本"
+      ]
+    },
+    {
+      "name": "关于",
+      "steps": [
+        "about → wget http://mabbs.github.io/humans.txt → 网关升级 HTTPS → stdout"
+      ]
+    },
+    {
+      "name": "P2P",
+      "steps": [
+        "connector → jsexec showLocalSdp/connectToPeer → WebRTC SDP token（gzip+base64）+ P2P_LOCAL_IP → ip flush/add → 三步 A→B→A → DataChannel 与交换机端口对插"
+      ]
+    },
+    {
+      "name": "hostfs 挂载",
+      "steps": [
+        "mount_host → jsexec window.mountHostFolder → showDirectoryPicker → hostfs.attach → \"ok\" → mkdir /mnt/host → mount -t virtiofs hostfs /mnt/host"
+      ]
+    },
+    {
+      "name": "hostfs 卸载",
+      "steps": [
+        "umount_host → umount /mnt/host → jsexec window.unmountHostFolder → hostfs.detach → \"ok\""
+      ]
+    },
+    {
+      "name": "状态页",
+      "steps": [
+        "宿主浏览器打开 /http/80/ → SW 反代 → guest httpd:80 → index.html → fetch cgi-bin/status.cgi → status.cgi 读 /proc /sys + ip → JSON → 前端渲染 → 5s 后重复"
+      ]
+    }
+  ],
+  "live_snapshot_2026_12_15": {
+    "search_json": {
+      "url": "https://mabbs.github.io/search.json",
+      "http": 200,
+      "bytes": 1535993,
+      "json_type": "array",
+      "posts": 184,
+      "first": {
+        "title": "最近使用AI的经历和感受",
+        "date": "2026/12/01",
+        "url": "/2026/12/01/ai.html",
+        "category": "",
+        "tags": "AI, QEMU, Git, 论文"
+      },
+      "last": {
+        "title": "2015.2.23日记",
+        "date": "2015/02/23",
+        "url": "/2015/02/23/diary.html"
+      },
+      "note": "每项还有 content 全文"
+    },
+    "raw_markdown_for_show_1": {
+      "url": "https://raw.githubusercontent.com/Mabbs/mabbs.github.io/refs/heads/master/_posts/2026-12-01-ai.md",
+      "http": 200,
+      "bytes": 15259
+    },
+    "gitalk_issue_for_comment_1": {
+      "label": "Gitalk,/2026/12/01/ai",
+      "api": "https://api.github.com/repos/Mabbs/mabbs.github.io/issues?labels=Gitalk,/2026/12/01/ai",
+      "http": 200,
+      "issues_returned": 1,
+      "number": 214,
+      "title": "最近使用AI的经历和感受 | Mayx的博客",
+      "comments": 5,
+      "state": "open",
+      "comments_url": "https://api.github.com/repos/Mabbs/mabbs.github.io/issues/214/comments",
+      "auth_used": false
+    },
+    "humans_txt": {
+      "url": "https://mabbs.github.io/humans.txt",
+      "http": 200,
+      "excerpt": [
+        "/* AUTHOR */",
+        "\tName: Mayx",
+        "\tContact: mayx@outlook.com",
+        "\tGitHub: Mabbs",
+        "\tFrom: China",
+        "/* THANKS */",
+        "\tBuilt with: Jekyll (https://jekyllrb.com)",
+        "/* SITE */",
+        "\tLast update: 2026-12-07",
+        "\tLanguage: Chinese / English",
+        "\tDoctype: HTML5",
+        "\tIDE: VSCode"
+      ]
+    },
+    "note": "外部数据快照，后续会变化；未使用 comment:32 的硬编码凭据发起任何请求。"
+  },
+  "desk_mapping": [
+    {
+      "object": "瑞士军刀 / 工具匣",
+      "maps_to": "/bin/busybox",
+      "facts": [
+        "1,230,518 B",
+        "378 applets",
+        "BusyBox v1.38.0.git",
+        "WASM MVP · 3467 functions",
+        "--install -s → 378 symlinks"
+      ],
+      "interaction": "按目录分区展示 88/63/173/54 个 applet"
+    },
+    {
+      "object": "电源排插 / 启动按钮",
+      "maps_to": "/init",
+      "facts": [
+        "888 B",
+        "35 行",
+        "--install → mount → 10.0.2.15/24 → blog → httpd -h /var/www/html → setsid cttyhack sh on /dev/hvc0"
+      ],
+      "interaction": "顺序点亮步骤灯；展示 PID 1/56/57"
+    },
+    {
+      "object": "台灯 / 彩色开机横幅",
+      "maps_to": "bin/blog",
+      "facts": [
+        "1,288 B",
+        "31 行",
+        "Mayx Blog Command Line Tool",
+        "每次启动打印"
+      ],
+      "interaction": "展开显示帮助文本；in it 第 29 行直接调用"
+    },
+    {
+      "object": "书架 / 杂志架",
+      "maps_to": "fetch_articles + list + show + open + comment + about",
+      "facts": [
+        "缓存格式 序号|日期|URL|标题",
+        "每页 10 条；184 篇 → 19 页",
+        "show → _posts/YYYY-MM-DD-slug.md",
+        "comment → Gitalk,<去 .html>；#214/5 评论",
+        "about → humans.txt"
+      ],
+      "interaction": "选中 #1（2026/12/01 最近使用AI的经历和感受）展示四种读法"
+    },
+    {
+      "object": "荧光笔 / 高亮笔",
+      "maps_to": "bin/mdhl",
+      "facts": [
+        "9,196 B",
+        "261 行",
+        "#!/usr/bin/awk -f",
+        "MAX_LINE_LENGTH=5000",
+        "\\001–\\025 占位符 + 栈式 convert()",
+        "H1 红/H2 绿/H3 黄/粗体黄/斜体/代码暗黄/OSC 8 链接/IMAGE:"
+      ],
+      "interaction": "在 Markdown 便签上滑动显示 ANSI 实际输出"
+    },
+    {
+      "object": "红色电话 / 内线听筒",
+      "maps_to": "bin/jsexec + host evalJS",
+      "facts": [
+        "546 B",
+        "14 行",
+        "POST http://10.0.2.2:20728/",
+        "(0, eval)(src)",
+        "HTTP 200 text/plain; Error: 也为 200",
+        "旧身份 /dev/jsexec"
+      ],
+      "interaction": "拨号盘列出 8 个调用点，按一下显示 JS 与返回文本"
+    },
+    {
+      "object": "邮差 / 取报童",
+      "maps_to": "bin/fetch_articles",
+      "facts": [
+        "547 B",
+        "宿主 fetch search.json",
+        "实测 1,535,993 B / 184 篇 → 184 行 /tmp/articles"
+      ],
+      "interaction": "1.5MB → ~10KB 压缩对比条"
+    },
+    {
+      "object": "明信片 / 邮筒",
+      "maps_to": "bin/comment",
+      "facts": [
+        "2,530 B",
+        "69 行",
+        "label Gitalk,${aurl%.html}",
+        "两段内联 JS 解析",
+        "硬编码 Basic 凭据（脱敏展示）"
+      ],
+      "interaction": "抽评论卡 作者/时间/正文 + 请勿复制钥匙警示"
+    },
+    {
+      "object": "旅行转换插头",
+      "maps_to": "bin/curl",
+      "facts": [
+        "1,148 B",
+        "36 行",
+        "-s→-q",
+        "-I→--spider -S",
+        "-o→-O",
+        "-d→--post-data",
+        "-H→--header",
+        "-A→-U",
+        "-L/-O 忽略",
+        "-X 警告忽略",
+        "未知选项警告后继续"
+      ],
+      "interaction": "插头配对显示实际 exec wget 命令行；可实测 curl -s -I http://127.0.0.1/"
+    },
+    {
+      "object": "对讲机 / 网线",
+      "maps_to": "bin/connector + webrtc-p2p.js",
+      "facts": [
+        "2,955 B",
+        "82 行",
+        "最新 mtime 2026-08-15 07:12:30 UTC",
+        "showLocalSdp()/connectToPeer(token)",
+        "P2P_LOCAL_IP=10.0.2.x",
+        "RTCPeerConnection({iceServers:[]})",
+        "DataChannel \"p2p\" ordered:false maxRetransmits:0",
+        "三步握手 A→B→A"
+      ],
+      "interaction": "两杯对讲机配对；贴无 STUN/TURN 纯局域网标签"
+    },
+    {
+      "object": "抽屉 / 文件柜",
+      "maps_to": "bin/mount_host + bin/umount_host + hostfs.js",
+      "facts": [
+        "mount_host 327 B/10 行",
+        "umount_host 300 B/12 行",
+        "showDirectoryPicker({id:\"wasm-linux-hostfs\",mode:\"readwrite\",startIn:\"documents\"})",
+        "\"ok\" → mkdir -p /mnt/host → mount -t virtiofs hostfs /mnt/host",
+        "detach 只是解绑（直写式）"
+      ],
+      "interaction": "拉抽屉弹选择文件夹提示；解绑按反向顺序动画"
+    },
+    {
+      "object": "小显示器 / 仪表盘",
+      "maps_to": "httpd + status.cgi + index.html",
+      "facts": [
+        "httpd -h /var/www/html :80",
+        "index.html 11,877 B / 408 行",
+        "每 5000 ms 轮询",
+        "status.cgi 3,538 B / 121 行",
+        "705 B JSON",
+        "Mayx-Blog / Linux 7.1.5 wasm / 2 核 / 0.08,0.02,0.01 / 260096 kB / eth0 up 10.0.2.15/24 / lo unknown 127.0.0.1/8"
+      ],
+      "interaction": "点每个指标卡显示 /proc 或 /sys 来源"
+    },
+    {
+      "object": "工牌 / 身份证",
+      "maps_to": "etc/passwd + group + hosts + resolv.conf",
+      "facts": [
+        "root:x:0:0:root:/root:/bin/sh（30 B）",
+        "root:x:0:root（14 B）",
+        "127.0.0.1<TAB>localhost（20 B）",
+        "nameserver 10.0.2.2（运行时生成）",
+        "TZ=CST-8；HOME=/root；PATH=/bin:/sbin:/usr/bin:/usr/sbin"
+      ],
+      "interaction": "翻面看单用户 root、无 shadow、无 login 守护"
+    },
+    {
+      "object": "空抽屉隔板",
+      "maps_to": "空目录 /sbin /usr/bin /usr/sbin",
+      "facts": [
+        "归档 0 项",
+        "启动后 63 / 173 / 54 条 symlink",
+        "/bin 88 链接 + 19 真实文件 = 107"
+      ],
+      "interaction": "378 个工具叮叮叮填满格子的启动动画"
+    },
+    {
+      "object": "搬家纸箱 / 封条",
+      "maps_to": "initramfs.cpio",
+      "facts": [
+        "571,922 B gz → 1,273,856 B newc",
+        "25 文件 + 11 目录",
+        "全 root:root",
+        "070701",
+        "2488 × 512 B",
+        "10 个脚本无末尾换行",
+        "connector 最后放入"
+      ],
+      "interaction": "开箱动画，标 SHA-256 fa4b4d69…；空目录 2025-11 与文件 2026-07/08 的时间差"
+    }
+  ],
+  "security_notes": [
+    {
+      "id": "hardcoded-github-basic-auth",
+      "severity": "high",
+      "where": "bin/comment:32",
+      "fact": "硬编码 AUTH=Basic <base64>；Base64 长 84，解码 61 字符（20 字符 id + : + 40 字符 secret），形似 GitHub OAuth App client_id:client_secret；每次 comment 请求以 Authorization 头发往 api.github.com。",
+      "redacted_value_prefix": "Basic MzY1NTdh…",
+      "recommendation": "撤销/轮换该凭据；网站与 JSON 仅展示脱敏前缀；改为无认证（60 次/h）或用户自带 token。本次分析未使用该凭据。"
+    },
+    {
+      "id": "jsexec-arbitrary-page-js",
+      "severity": "high",
+      "where": "bin/jsexec + fetch-network.js:78-86,192-200,726",
+      "fact": "guest 任意进程可 POST JS 到 10.0.2.2:20728，在宿主页面全局作用域 eval；可调 window.open、showDirectoryPicker、WebRTC、window.__gateway（index.html:408）及页面可达 DOM/API；无鉴权、无沙箱、无审计。",
+      "recommendation": "不要在此 guest 运行不可信代码；若 exec 服务暴露到 guest 外，必须加鉴权与能力白名单。"
+    },
+    {
+      "id": "open-js-injection-from-search-json",
+      "severity": "medium",
+      "where": "bin/open:31-32",
+      "fact": "var aurl = '$aurl' 把远端 search.json 的 url 未转义拼进单引号 JS 字符串；若搜索索引被篡改可注入 JS，并经 jsexec 在宿主页面执行。当前 mabbs.github.io 为受信 GitHub Pages HTTPS 源。",
+      "recommendation": "对 url 做 JSON.stringify 或白名单校验（仅允许 ^/[0-9]{4}/...html$）。"
+    },
+    {
+      "id": "connector-token-js-injection",
+      "severity": "low",
+      "where": "bin/connector:66",
+      "fact": "connectToPeer('$TOKEN') 未校验/转义 token；token 预期仅 base64 字符。能注入者本已能调用 jsexec，故不实质提权。",
+      "recommendation": "校验 ^[A-Za-z0-9+/=]+$。"
+    },
+    {
+      "id": "error-as-data",
+      "severity": "medium",
+      "where": "bin/fetch_articles:5-16；bin/comment:39-44,54-67；fetch-network.js:78-86",
+      "fact": "evalJS 捕获异常返回 \"Error: ...\" 且 HTTP 200；fetch_articles 会把错误文本写进 /tmp/articles 污染缓存；comment 对非数组（如 rate limit 错误对象）静默当作无评论/暂无评论。",
+      "recommendation": "校验数组/结构，清理坏缓存；区分传输错误与空结果。"
+    },
+    {
+      "id": "show-pipeline-error-swallowed",
+      "severity": "low",
+      "where": "bin/show:35",
+      "fact": "wget … | mdhl || echo …：管道退出码取 mdhl，wget 失败时通常不打印错误，仅空正文。",
+      "recommendation": "分离 wget 与 mdhl，或 pipefail。"
+    },
+    {
+      "id": "curl-unquoted-expansion",
+      "severity": "medium",
+      "where": "bin/curl:29",
+      "fact": "exec wget $wget_args -- \"$1\" 未加引号：含空格的 header/data/文件名被分词、可能 glob；-X 被忽略；未知选项仅警告继续。",
+      "recommendation": "仅用于受控简单参数；需要 header 含空格/二进制上传改用直接 wget 或重写。"
+    },
+    {
+      "id": "mount-state-desync",
+      "severity": "low",
+      "where": "bin/mount_host:3-10；bin/umount_host:3-12",
+      "fact": "宿主 attach 成功而 guest mount 失败 → 页面仍认为已绑定；guest umount 成功而宿主 detach 失败 → guest 已卸载页面仍绑定；无回滚。",
+      "recommendation": "可重复 umount_host 或刷新页面恢复；脚本可加补偿。"
+    },
+    {
+      "id": "mdhl-control-char-placeholders-and-terminal-escapes",
+      "severity": "low",
+      "where": "bin/mdhl:21-37,190",
+      "fact": "正文含 \\001–\\025 可能被误当占位符；链接 URL 原样拼进 OSC 8，正文其他 ESC/CSI 序列也不过滤；若渲染不可信 Markdown，恶意内容可向终端注入控制序列。当前仅用于作者受信博客正文。",
+      "recommendation": "不要用 mdhl 渲染不可信 Markdown；或先过滤 ESC/控制字符。"
+    },
+    {
+      "id": "httpd-exposure",
+      "severity": "low/info",
+      "where": "init:30；status.cgi",
+      "fact": "guest 内 httpd 监听 0.0.0.0:80，无认证；guest 内任意进程可读状态页（主机名/内核/网卡）。/http/80/ 是每个访问者自己浏览器里 SW 反代到本页面自己启动的 guest；每开一个页面是一台独立 WASM Linux，其他访问者访问不到；GitHub Pages 服务端无 /http/80/ 资源。数据只读且非敏感。",
+      "recommendation": "若未来把 guest httpd 经服务端隧道对外提供，需加认证；不要把敏感文件放此 httpd。"
+    },
+    {
+      "id": "connector-ip-collision-static",
+      "severity": "low",
+      "where": "bin/connector:72-80；webrtc-p2p.js:182-188,267-270",
+      "fact": "发起方最后一步若随机 IP 碰撞并在宿主重生成，connectedInfo() 输出不含 P2P_LOCAL_IP= 前缀，connector 不会重配 eth0；该分支是否同步 gateway.guestIp 存疑。未实测。",
+      "recommendation": "network-analyst 复核；可让 connectedInfo 输出 P2P_LOCAL_IP= 或让 shell 取本机随机 IP 行。"
+    }
+  ],
+  "unknowns_and_unverified": [
+    "BusyBox v1.38.0.git 的确切源码 commit、.config、编译器版本/flags、libc 来源；wasm 无 name 段/DWARF/编译器注释串，无法还原构建配方。",
+    "WASM global[1]、tag[0]、start 函数 func[4] 的确切语义；seg1（504 B）结构疑为 stdio/初始化数据但未逐字节验证；两个 passive data 段的 memory.init 调用点未反编译；seg0 开头 0x4d 字节查表含义与 0x1b480 后 378 个 u32 的用途（疑 usage 偏移表）未解码。",
+    "每个 applet 到 wasm 函数索引/地址的映射未做（无符号名）。",
+    "归档目录 nlink 与子项数不严格对应（如 /bin nlink=21 而 19 文件）；起始 inode 139366681 的来源、打包工具/命令未知。",
+    "10 个文件无末尾换行、各文件 mtime 相差数秒的具体编辑历史未知；根目录 mtime 早于 connector mtime 约 1 分 45 秒。",
+    "未在真实 Chromium 中端到端验证 mount_host/umount_host：Node 无 showDirectoryPicker，测试机未挂 fileSystemDevice(hostfs)；成功挂载路径仅来自宿主 index.html/hostfs.js 源码 + guest 脚本静态分析；/proc/filesystems 出现 virtiofs 是运行时旁证。真实目录视图、只读权限、cache:true 行为未实测。",
+    "未让 guest 的 fetch_articles/list/show/open/comment/about/connector 走真实宿主网关端到端运行：Node 验证机未启动 fetchInternetGateway；宿主侧行为由源码 + 宿主 curl 对真实外部端点独立确认（search.json 184 篇 1,535,993 B；raw md 200/15,259 B；label 命中 #214/5 评论）。jsexec eval 语义来自 fetch-network.js 源码，非浏览器内实测。",
+    "open 的弹窗拦截/返回值依赖浏览器与用户手势，未实测；connector 的 WebRTC 握手、DataChannel 连通性、IP 碰撞分支未实测（需两台真实浏览器/局域网）。",
+    "comment 的完整输出、评论 >30 条截断、错误对象伪装空、body 含换行/特殊字符未逐条实测；comment:32 凭据未用于任何请求，其有效性/权限未验证。",
+    "show 管道错误静默、list 遇坏缓存的具体 ash 报错、curl 的 -d 多数据/含空格 header/-X 行为（实测仅 -s/-I/-o/未知 -Z）、mdhl 表格/嵌套链接/极端输入未逐一实测。",
+    "status.cgi 边界未逐项构造：无 IPv4 网卡、更多接口、uptime 跨天、/proc/meminfo 缺字段、ip 不可用分支、df 不显示 rootfs；内存/负载/MAC/uptime 为本次 Node（cpus:2、无 hostfs）样本，不是常量。",
+    "内核为何预建 /dev 与 /root（具体函数/配置）未在 vmlinux.wasm 中定位；仅通过诊断 initramfs 实测观察。",
+    "hostfs.js:597 直写式 vs index.html:232 写回注释冲突，以 hostfs.js 为准，写路径细节交 network-host；SW 反代 /http/80/ 完整协议见 sw.js/fetch-network.js/index.html:283-336；connector 发起方碰撞分支建议 network-analyst 复核。",
+    "外部数据（184 篇、1,535,993 B、#214/5 评论、humans.txt Last update 2026-12-07）为 2026-12-15 快照，会随时间变化。"
+  ],
+  "evidence": {
+    "temp_dir": ".work/initramfs",
+    "artifacts": {
+      "initramfs.raw.cpio": "gzip -dc 后的 1,273,856 B newc 流",
+      "root/": "解包树",
+      "listing.txt": "cpio -itv 输出",
+      "cpio_metadata.json": "36+trailer 全部头字段",
+      "parse_cpio.py": "newc 解析脚本",
+      "parse_wasm.py": "WASM 段解析并导出 seg0.bin/seg1.bin",
+      "busybox.objdump.txt": "wasm-objdump -x 完整输出",
+      "busybox.strings.txt": "strings -n 4 输出",
+      "applets.txt": "静态提取 378 applet 名",
+      "seg0.bin、seg1.bin": "两个 passive data 段原始字节",
+      "boot_test.mjs/.out、boot_test2.mjs/.out/.clean.txt、boot_test3.mjs/.out": "Node 实机原始输出",
+      "boot_diag.mjs、diag.cpio、testroot/、diag.out": "诊断 initramfs 与内核预建 /dev /root 证据",
+      "applet_install_map.json、bb_list_runtime.txt": "378 条实机 applet→目录映射与 --list 输出",
+      "search.json、gh_issues.json、*.headers": "宿主 curl 外部快照",
+      "build_json.py": "本 JSON 生成脚本"
+    },
+    "reproduce_commands": [
+      "cd mabbs-linux && shasum -a 256 initramfs.cpio && gzip -lv initramfs.cpio",
+      "gzip -dc initramfs.cpio > ../.work/initramfs/initramfs.raw.cpio && cd ../.work/initramfs && cpio -itv < initramfs.raw.cpio",
+      "wasm-objdump -x root/bin/busybox > busybox.objdump.txt",
+      "node boot_test2.mjs  # Node 22 + vendor/linux；依赖已解包工作区脚本",
+      "curl -sS https://mabbs.github.io/search.json | python3 -c \"import sys,json;d=json.load(sys.stdin);print(type(d).__name__,len(d))\""
+    ],
+    "host_source_refs": [
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "150",
+        "fact": "顶栏链接 http/80/ Terminal Status"
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "164",
+        "fact": "从 vendor/linux 导入 consoleDevice/entropyDevice/spawnMachine/ethernetDevice/ethernetNetwork/fileSystemDevice"
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "182-193",
+        "fact": "HOSTFS_TAG=\"hostfs\"；HOSTFS_SUPPORTED 时 createHostDirectoryFS()"
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "205-230",
+        "fact": "window.mountHostFolder：showDirectoryPicker({id:\"wasm-linux-hostfs\",mode:\"readwrite\",startIn:\"documents\"}) → hostfs.attach → 返回 ok"
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "233-245",
+        "fact": "window.unmountHostFolder：hostfs.detach → 返回 ok"
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "283-336",
+        "fact": "Service Worker 反代 /http/<port>/<path> → proxyToGuest；注册 sw.js scope baseDir+\"http/\""
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "383-388",
+        "fact": "fetch(\"initramfs.cpio\") 作为 ArrayBuffer"
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "398-406",
+        "fact": "fetchInternetGateway(network,{gatewayIp:\"10.0.2.2\",syntheticIp:\"203.0.113.1\",forceHttps:true,execPort:20728,fetch:native,debug:false})"
+      },
+      {
+        "file": "mabbs-linux/index.html",
+        "lines": "419-434",
+        "fact": "devices=[ttyConsole,entropyDevice(),ethernetDevice(network)] + hostfs fileSystemDevice(tag hostfs,cache true)；spawnMachine cpus=min(8,hardwareConcurrency), cmdline:\"quiet\", initcpio"
+      },
+      {
+        "file": "mabbs-linux/fetch-network.js",
+        "lines": "78-86",
+        "fact": "evalJS 间接 eval + await thenable + String() + Error 捕获"
+      },
+      {
+        "file": "mabbs-linux/fetch-network.js",
+        "lines": "192-200",
+        "fact": "execHandler POST body → evalJS → Response 200 text/plain charset=utf-8"
+      },
+      {
+        "file": "mabbs-linux/fetch-network.js",
+        "lines": "624-644",
+        "fact": "网关默认选项 gatewayIp 10.0.2.2、execPort 8080 默认（页面覆盖 20728）、forceHttps 默认 true、guestIp 10.0.2.15、corsProxy/dohWire 默认值"
+      },
+      {
+        "file": "mabbs-linux/fetch-network.js",
+        "lines": "724-728",
+        "fact": "port 80 代理、gw.gatewayIp:execPort exec 服务、443 TLS 监听"
+      },
+      {
+        "file": "mabbs-linux/hostfs.js",
+        "lines": "564-603",
+        "fact": "attach 权限/只读检测；detach 只解绑（直写式）"
+      },
+      {
+        "file": "mabbs-linux/hostfs.js",
+        "lines": "616-622",
+        "fact": "access：只读绑定时写 mask 抛 EACCES"
+      },
+      {
+        "file": "mabbs-linux/hostfs.js",
+        "lines": "626-628",
+        "fact": "HOSTFS_SUPPORTED = showDirectoryPicker && FileSystemDirectoryHandle"
+      },
+      {
+        "file": "mabbs-linux/webrtc-p2p.js",
+        "lines": "61-73,182-188,204-284",
+        "fact": "randomGuestIp；connectedInfo；showLocalSdp；connectToPeer；window 注册"
+      },
+      {
+        "file": "mabbs-linux/vendor/linux/dist/wasm.js",
+        "lines": "3-12",
+        "fact": "用户模块导入白名单"
+      },
+      {
+        "file": "mabbs-linux/vendor/linux/dist/worker.js",
+        "lines": "47-78",
+        "fact": "_start 调用与 env.memory/linux.* 实例化"
+      },
+      {
+        "file": "mabbs-linux/vendor/linux/dist/index.js",
+        "lines": "91-340",
+        "fact": "spawnMachine：加载 vmlinux.wasm、initcpio 放入内存、生成 devicetree、Worker 启动"
+      },
+      {
+        "file": "mabbs-linux/vendor/linux/package.json",
+        "lines": "1-24",
+        "fact": "@tombl/linux@0.0.0-5220715e；MIT AND GPL-2.0-only WITH Linux-syscall-note；vmlinux.wasm 4,324,823 B"
+      }
+    ],
+    "hash_data_sources": "所有 sha256 来自 cpio 解包内容与 shasum -a 256；gzip CRC/ISIZE 来自 gzip -lv 与 gzip 头；WASM 段/函数/导入导出数据来自 wasm-objdump -x 与自写 parse_wasm.py。"
+  }
+}
