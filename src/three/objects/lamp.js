@@ -191,32 +191,76 @@ export function buildLamp(parent) {
   // aim with the actual direction
   const dirW = targetWorld.clone().sub(bulbWorld).normalize();
   const beamStart = bulbWorld.clone().addScaledVector(dirW, 0.24);
-  const beamLen = 2.8;
+  // The shaft ends on the desk plane instead of stabbing through it. A plain
+  // additive cylinder read as a hard translucent sheet clipping objects when
+  // the camera orbited; the shader below fades its silhouette toward the rim so
+  // only a soft column of light remains, whatever the viewing angle.
+  const tHit = Math.max(1.4, (0.015 - beamStart.y) / dirW.y);
+  const beamLen = tHit * 0.985;
   const beamR = 0.3;
-  const beamRBottom = 1.36;
+  const beamRBottom = beamR + (1.36 - beamR) * (beamLen / 2.8);
   const beamTex = canvasTexture(textCanvas(32, 256, (ctx, w, h) => {
     const gr = ctx.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, 'rgba(255,210,150,0.42)');
-    gr.addColorStop(0.22, 'rgba(255,192,122,0.2)');
-    gr.addColorStop(0.55, 'rgba(255,175,100,0.075)');
+    gr.addColorStop(0, 'rgba(255,214,158,0.5)');
+    gr.addColorStop(0.16, 'rgba(255,198,130,0.3)');
+    gr.addColorStop(0.48, 'rgba(255,180,108,0.12)');
+    gr.addColorStop(0.8, 'rgba(255,170,95,0.035)');
     gr.addColorStop(1, 'rgba(255,170,95,0.0)');
     ctx.fillStyle = gr;
     ctx.fillRect(0, 0, w, h);
   }), { anisotropy: 4 });
-  const beamGeo = new THREE.CylinderGeometry(beamR, beamRBottom, beamLen, 48, 1, true);
-  const beamMat = new THREE.MeshBasicMaterial({
-    map: beamTex, transparent: true, opacity: 0.46, depthWrite: false, blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide, toneMapped: false, fog: false,
+  const beamGeo = new THREE.CylinderGeometry(beamR, beamRBottom, beamLen, 56, 1, true);
+  const beamMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: beamTex },
+      uOpacity: { value: 0.62 },
+      uColor: { value: new THREE.Color(0xfff1dc) },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewV;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vNormalV = normalize(normalMatrix * normal);
+        vViewV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      uniform float uOpacity;
+      uniform vec3 uColor;
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewV;
+      void main() {
+        vec4 tex = texture2D(uMap, vUv);
+        // Fade toward the cylinder silhouette: no hard sides when orbiting.
+        float facing = abs(dot(normalize(vNormalV), normalize(vViewV)));
+        float soft = smoothstep(0.0, 0.82, facing);
+        soft = soft * soft * (3.0 - 2.0 * soft);
+        float a = tex.a * soft * uOpacity;
+        gl_FragColor = vec4(tex.rgb * uColor, a);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    toneMapped: false,
   });
   const beam = new THREE.Mesh(beamGeo, beamMat);
   const beamCenter = beamStart.clone().addScaledVector(dirW, beamLen / 2);
   beam.position.copy(beamCenter);
   beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirW.clone().negate());
   beam.renderOrder = 5;
+  beam.frustumCulled = false;
   parent.add(beam);
 
   /* ---------------- real lights ---------------- */
-  const spot = new THREE.SpotLight(0xffb36e, 19, 12, 0.72, 0.82, 1.4);
+  const spot = new THREE.SpotLight(0xffb36e, 13.5, 12, 0.74, 0.9, 1.4);
   spot.position.copy(bulbWorld);
   spot.target.position.copy(targetWorld);
   spot.castShadow = true;
@@ -230,8 +274,8 @@ export function buildLamp(parent) {
   parent.add(spot.target);
 
   // gentle bounce from the lit desk back up toward mug/notebook
-  const bounce = new THREE.PointLight(0xffa063, 1.0, 4.5, 2);
-  bounce.position.set(-2.0, 0.45, 0.35);
+  const bounce = new THREE.PointLight(0xffa063, 0.55, 4.5, 2);
+  bounce.position.set(-2.0, 0.8, 0.4);
   parent.add(bounce);
 
   /* ---------------- dust motes floating in the beam ---------------- */
@@ -280,7 +324,7 @@ export function buildLamp(parent) {
     update(time) {
       // living filament: tiny breathing + rare slow shimmer
       const breathe = 0.97 + 0.03 * Math.sin(time * 1.15) + 0.012 * Math.sin(time * 5.3);
-      spot.intensity = 19 * breathe;
+      spot.intensity = 13.5 * breathe;
       bulbGlow.material.opacity = 0.58 + 0.06 * Math.sin(time * 1.15);
       dimpleGlow.material.opacity = 0.5 + 0.16 * Math.sin(time * 1.7);
       // drifting dust in the beam

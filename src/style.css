@@ -75,6 +75,7 @@ body.is-dragging #stage { cursor: grabbing; }
 body.atlas-open #stage, body.atlas-open .atmosphere { filter: blur(8px) brightness(0.55); }
 
 .atmosphere { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; transition: filter 0.45s ease; }
+.atm-left, .atm-top { transition: opacity 0.7s ease; }
 .atm-top { position: absolute; left: 0; right: 0; top: 0; height: 150px; background: linear-gradient(180deg, rgba(3, 5, 10, 0.88) 0%, rgba(3, 5, 10, 0.52) 46%, transparent 100%); }
 .atm-left {
   position: absolute; inset: 0;
@@ -164,6 +165,26 @@ body.is-ready .loader { opacity: 0; visibility: hidden; pointer-events: none; }
   transition: opacity 0.55s var(--ease), transform 0.7s var(--ease);
 }
 .hero > * { pointer-events: auto; }
+/* Orbiting away from the curated framing hides the editorial copy so the full
+   desk (and its light) can take the stage; returning to the overview pose
+   brings the hero back. */
+body.is-exploring:not(.has-panel):not(.atlas-open) .hero { opacity: 0; transform: translateX(-26px); pointer-events: none; transition: opacity 0.38s ease, transform 0.55s var(--ease); }
+body.is-exploring:not(.has-panel):not(.atlas-open) .hero > * { pointer-events: none; }
+body.is-exploring:not(.has-panel):not(.atlas-open) .atm-left { opacity: 0.22; }
+body.is-exploring:not(.has-panel):not(.atlas-open) .atm-top { opacity: 0.78; }
+.explore-hint {
+  position: fixed; z-index: 21; left: clamp(24px, 4.4vw, 70px); top: clamp(100px, 13vh, 132px);
+  display: flex; align-items: center; gap: 9px; padding: 8px 13px 8px 10px; border-radius: 99px;
+  background: rgba(7, 11, 18, 0.62); border: 1px solid rgba(244, 236, 220, 0.1);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em; color: rgba(244, 236, 220, 0.62);
+  opacity: 0; transform: translateY(-8px); pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.45s var(--ease);
+}
+body.is-exploring:not(.has-panel):not(.atlas-open) .explore-hint { opacity: 1; transform: translateY(0); }
+.eh-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); flex: none; }
+.eh-title { font-family: var(--sans); font-weight: 500; font-size: 10.5px; letter-spacing: 0.04em; color: #f4ecdc; white-space: nowrap; }
+.explore-hint em { font-style: normal; white-space: nowrap; }
 body.has-panel:not(.is-mobile) .hero, body.atlas-open .hero { opacity: 0; transform: translateX(-30px); pointer-events: none; }
 body.has-panel:not(.is-mobile) .hero > *, body.atlas-open .hero > * { pointer-events: none; }
 body.is-mobile.has-panel .hero { opacity: 0; pointer-events: none; }
@@ -573,7 +594,8 @@ body.has-panel:not(.is-mobile) .toast { left: calc((100vw - var(--panel-w) - var
    -------------------------------------------------------------------------- */
 /* Low-power GPUs (≤ 0.74 internal render scale auto-detected): drop the costliest compositor effects. */
 body.is-lowfx .atm-grain { display: none; }
-body.is-lowfx .dock, body.is-lowfx .panel, body.is-lowfx .ptag, body.is-lowfx .toast { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body.is-lowfx .dock, body.is-lowfx .panel, body.is-lowfx .ptag, body.is-lowfx .toast, body.is-lowfx .explore-hint { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+body.is-lowfx .explore-hint { background: rgba(7, 11, 18, 0.88); }
 body.is-lowfx .dock { background: rgba(8, 11, 18, 0.92); }
 body.is-lowfx .panel { background: linear-gradient(172deg, rgba(16, 20, 29, 0.975) 0%, rgba(9, 12, 19, 0.98) 48%, rgba(7, 10, 16, 0.99) 100%); }
 .atlas { position: fixed; inset: 0; z-index: 80; background: radial-gradient(1100px 700px at 78% -8%, rgba(118, 104, 255, 0.12), transparent 64%), radial-gradient(900px 600px at 8% 12%, rgba(255, 154, 94, 0.08), transparent 68%), #05070d; display: flex; flex-direction: column; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(16px) scale(0.992); transition: opacity 0.45s var(--ease), transform 0.55s var(--ease), visibility 0.55s; }
@@ -798,6 +820,9 @@ body.is-lowfx .panel { background: linear-gradient(172deg, rgba(16, 20, 29, 0.97
   .nav-btn.nav-github { margin-left: 0; }
   .nav-github .gh-star { margin: 0; }
   .hero { left: 22px; right: 22px; top: 96px; width: auto; max-width: 480px; }
+  .explore-hint { left: 16px; top: 78px; padding: 7px 11px 7px 9px; gap: 7px; font-size: 7px; }
+  .explore-hint em { display: none; }
+  body.is-exploring:not(.has-panel):not(.atlas-open) .atm-left { opacity: 0.1; }
   .hero-title { font-size: clamp(40px, 9.8vw, 56px); line-height: 1.08; }
   .h1-line:nth-child(2) { padding-left: 0.42em; }
   .hero-lead { font-size: 12.5px; line-height: 1.85; max-width: 390px; margin-top: 16px; }

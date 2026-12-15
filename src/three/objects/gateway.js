@@ -158,7 +158,7 @@ export function buildGateway(parent) {
     const tip = sphere(0.024, tipMat, { castShadow: false, widthSeg: 14, heightSeg: 10 });
     tip.position.copy(tipP);
     g.add(tip);
-    const tipGlow = addGlow(g, sx < 0 ? 0xffb662 : 0x6ff0cb, tipP.toArray(), 0.32, 0.55);
+    const tipGlow = addGlow(g, sx < 0 ? 0xffb662 : 0x6ff0cb, tipP.toArray(), 0.25, 0.42);
     antennas.push({ tip, tipMat, baseColor: sx < 0 ? new THREE.Color(0xffbe76) : new THREE.Color(0x7bf3cf), glow: tipGlow, phase: sx < 0 ? 0 : 2 });
   }
 
@@ -222,7 +222,7 @@ export function buildGateway(parent) {
       for (const a of antennas) {
         const v = 0.72 + 0.28 * Math.sin(time * 1.7 + a.phase);
         a.tipMat.color.copy(a.baseColor).multiplyScalar(0.75 + 0.45 * v);
-        a.glow.material.opacity = 0.3 + 0.3 * v;
+        a.glow.material.opacity = 0.2 + 0.26 * v;
       }
       if (time - lastDraw > 0.11) {
         lastDraw = time;

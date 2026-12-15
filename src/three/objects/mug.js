@@ -179,7 +179,7 @@ export function buildMug(parent) {
   }), { anisotropy: 4 });
   const puffs = [];
   const rnd2 = mulberry32(555);
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 20; i++) {
     const mat = new THREE.SpriteMaterial({
       map: puffTex,
       transparent: true,
@@ -201,8 +201,8 @@ export function buildMug(parent) {
       swayPhase: rnd2() * 8,
       baseX: (rnd2() - 0.5) * 0.16,
       baseZ: (rnd2() - 0.5) * 0.12,
-      size: 0.2 + rnd2() * 0.24,
-      peak: 0.12 + rnd2() * 0.1,
+      size: 0.14 + rnd2() * 0.18,
+      peak: 0.06 + rnd2() * 0.065,
     });
   }
 
@@ -216,7 +216,7 @@ export function buildMug(parent) {
         const y = 0.62 + a * 1.06;
         const drift = Math.sin(a * 5.2 + p.swayPhase + time * 0.35) * p.sway * (0.3 + a * 1.5);
         p.sp.position.set(p.baseX * (0.6 + a * 1.8) + drift, y, p.baseZ + Math.cos(a * 4.4 + p.swayPhase) * p.sway * 0.7);
-        const s = p.size * (0.55 + a * 2.2);
+        const s = p.size * (0.5 + a * 1.9);
         p.sp.scale.set(s * 0.76, s, 1);
         // fade in near the cup, peak, fade out high
         const fade = Math.sin(Math.min(1, a * 1.15) * Math.PI);

@@ -78,6 +78,207 @@ export function buildTower(parent) {
   topPlate.position.set(0, topY + 0.002, -0.04);
   g.add(topPlate);
 
+  /* ---------------- side armour: brushed service panels ---------------- */
+  // The right/left flanks used to read as one flat black slab when orbiting;
+  // these printed aluminium service panels + physical vent trim give the rig a
+  // finished rear quarter from every allowed camera angle.
+  const drawSidePanel = (ctx, w, h) => {
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#0b1118');
+    bg.addColorStop(0.48, '#131c25');
+    bg.addColorStop(1, '#090d13');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    // brushed metal streaks
+    for (let i = 0; i < 190; i++) {
+      const x = (i * 97.31) % w;
+      ctx.strokeStyle = `rgba(255,255,255,${0.012 + ((i * 13) % 7) * 0.003})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + ((i % 5) - 2) * 9, h);
+      ctx.stroke();
+    }
+    const glow = ctx.createRadialGradient(w * 0.5, -30, 10, w * 0.5, -30, 470);
+    glow.addColorStop(0, 'rgba(255,180,110,0.18)');
+    glow.addColorStop(1, 'rgba(255,180,110,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+    // border frame
+    ctx.strokeStyle = 'rgba(202,161,94,0.55)';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, 16, 16, w - 32, h - 32, 26);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(244,236,220,0.07)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, 29, 29, w - 58, h - 58, 18);
+    ctx.stroke();
+    // top legend row
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#caa15e';
+    ctx.font = '600 20px "JetBrains Mono", monospace';
+    ctx.letterSpacing = '4px';
+    ctx.fillText('MAYX // LINUX', 48, 76);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(244,236,220,0.42)';
+    ctx.font = '500 17px "JetBrains Mono", monospace';
+    ctx.letterSpacing = '3px';
+    ctx.fillText('RIG-01 / SIDE', w - 48, 76);
+    ctx.fillStyle = 'rgba(244,236,220,0.11)';
+    ctx.fillRect(48, 94, w - 96, 1.5);
+    // big wordmark — measured so the three parts always breathe
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f4ead7';
+    ctx.font = '700 96px "Space Grotesk", sans-serif';
+    ctx.letterSpacing = '-4px';
+    const wasmW = ctx.measureText('WASM').width;
+    ctx.fillText('WASM', 42, 196);
+    const rigX = 42 + wasmW + 16;
+    ctx.fillStyle = '#caa15e';
+    ctx.font = 'italic 400 80px "Instrument Serif", serif';
+    ctx.letterSpacing = '0px';
+    ctx.fillText('Rig', rigX, 190);
+    const rigW = ctx.measureText('Rig').width;
+    ctx.fillStyle = '#f4ead7';
+    ctx.font = '700 56px "Space Grotesk", sans-serif';
+    ctx.letterSpacing = '-1px';
+    ctx.fillText('01', rigX + rigW + 5, 188);
+    ctx.fillStyle = '#8ce8d2';
+    ctx.font = '600 18px "JetBrains Mono", monospace';
+    ctx.letterSpacing = '3px';
+    ctx.fillText('LINUX 7.1.5  ·  WASM32  ·  SMP', 48, 236);
+    // radial exhaust drum illustration (3D brass ring overlays it)
+    const cx = w / 2, cy = 486, R = 172;
+    const vg = ctx.createRadialGradient(cx - 46, cy - 46, 12, cx, cy, R);
+    vg.addColorStop(0, '#22323d');
+    vg.addColorStop(0.58, '#0e1821');
+    vg.addColorStop(1, '#060a0f');
+    ctx.fillStyle = vg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * Math.PI * 2 + 0.08;
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(202,161,94,0.34)' : 'rgba(140,186,200,0.25)';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * 76, cy + Math.sin(a) * 76);
+      ctx.lineTo(cx + Math.cos(a + 0.12) * R * 0.8, cy + Math.sin(a + 0.12) * R * 0.8);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(244,236,220,0.1)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R - 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(244,236,220,0.46)';
+    ctx.font = '500 16px "JetBrains Mono", monospace';
+    ctx.letterSpacing = '5px';
+    ctx.fillText('THERMAL EXHAUST', cx, cy + R + 42);
+    // spec strip
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(244,236,220,0.13)';
+    ctx.fillRect(48, 726, w - 96, 1.5);
+    ctx.fillStyle = '#e8dfcc';
+    ctx.font = '600 19px "JetBrains Mono", monospace';
+    ctx.letterSpacing = '2.2px';
+    ctx.fillText('virtio,wasm  ·  PACKED VQ + IRQ', 48, 764);
+    ctx.fillStyle = 'rgba(244,236,220,0.4)';
+    ctx.font = '500 15px "JetBrains Mono", monospace';
+    ctx.letterSpacing = '2.4px';
+    ctx.fillText('6 DEVICE SLOTS  ·  4 ACTIVE  ·  1 OPTIONAL', 48, 794);
+    // device tags
+    const tags = [['CONSOLE', '03', '#8bffe3'], ['NET', '01', '#8bffe3'], ['FS', '26', '#ffcf8e'], ['ENTROPY', '04', '#8bffe3']];
+    let tx = 48;
+    for (const [name, id, col] of tags) {
+      const tw = name.length * 9.6 + 34;
+      ctx.strokeStyle = col === '#ffcf8e' ? 'rgba(255,207,142,0.4)' : 'rgba(139,255,227,0.32)';
+      ctx.lineWidth = 1.3;
+      roundRect(ctx, tx, 816, tw, 36, 9);
+      ctx.stroke();
+      ctx.fillStyle = col;
+      ctx.font = '600 14px "JetBrains Mono", monospace';
+      ctx.letterSpacing = '1.2px';
+      ctx.fillText(name, tx + 9, 840);
+      ctx.fillStyle = 'rgba(244,236,220,0.35)';
+      ctx.fillText(id, tx + tw - 25, 840);
+      tx += tw + 9;
+    }
+    ctx.fillStyle = 'rgba(244,236,220,0.3)';
+    ctx.font = '500 14px "JetBrains Mono", monospace';
+    ctx.letterSpacing = '3px';
+    ctx.fillText('ATLAS EDITION  ·  NO. 001  ·  2026', 48, 880);
+  };
+
+  const portMat = new THREE.MeshBasicMaterial({ color: 0x8bffe3, toneMapped: false });
+  for (const sx of [-1, 1]) {
+    const side = new THREE.Group();
+    side.position.set(sx * (W / 2 + 0.002), 0, 0);
+    side.rotation.y = sx * Math.PI / 2;
+    g.add(side);
+
+    const art = canvasPlane(drawSidePanel, 588, 900, 0.98, 1.5, { transparent: false, depthWrite: true, toneMapped: false });
+    art.position.set(0, 1.12, 0.012);
+    art.castShadow = false;
+    side.add(art);
+
+    // raised brass trim ring + machined hub over the printed drum
+    const drumRing = torus(0.2867, 0.011, trimGold, { radialSeg: 10, tubularSeg: 72 });
+    drumRing.position.set(0, 1.06, 0.03);
+    side.add(drumRing);
+    const drumHub = cyl(0.088, 0.098, 0.045, new THREE.MeshStandardMaterial({ color: 0x1a232d, metalness: 0.86, roughness: 0.28 }), { segments: 36 });
+    drumHub.rotation.x = Math.PI / 2;
+    drumHub.position.set(0, 1.06, 0.04);
+    side.add(drumHub);
+    const hubRing = torus(0.062, 0.007, trimGold, { radialSeg: 8, tubularSeg: 36 });
+    hubRing.position.set(0, 1.06, 0.064);
+    side.add(hubRing);
+    const hubCap = sphere(0.026, new THREE.MeshBasicMaterial({ color: 0xffb45e, toneMapped: false }), { castShadow: false, widthSeg: 16, heightSeg: 12 });
+    hubCap.position.set(0, 1.06, 0.068);
+    side.add(hubCap);
+    const hubGlow = addGlow(side, 0xffa65c, [0, 1.06, 0.085], 0.34, 0.36);
+
+    // brass fasteners at the four corners
+    for (const ax of [-0.415, 0.415]) {
+      for (const ay of [0.45, 1.79]) {
+        const screw = cyl(0.019, 0.019, 0.016, trimGold, { segments: 18, castShadow: false });
+        screw.rotation.x = Math.PI / 2;
+        screw.position.set(ax, ay, 0.026);
+        side.add(screw);
+        const slot = box(0.022, 0.004, 0.004, black, { castShadow: false });
+        slot.position.set(ax, ay, 0.035);
+        slot.rotation.z = ax * ay * 3.1;
+        side.add(slot);
+      }
+    }
+  }
+
+  /* ---------------- cable sockets on the lower front bar ---------------- */
+  // hostfs (mint) — seated below the wordmark; the plug & cable come from flows.js
+  const fsPort = RBox(0.13, 0.082, 0.022, 0.013, frameEdge, { seg: 3, castShadow: false });
+  fsPort.position.set(-0.32, 0.075, D / 2 + 0.004);
+  g.add(fsPort);
+  const fsPortRing = torus(0.03, 0.006, trimGold, { radialSeg: 8, tubularSeg: 28 });
+  fsPortRing.position.set(-0.32, 0.075, D / 2 + 0.018);
+  g.add(fsPortRing);
+  const fsPortLed = sphere(0.008, portMat, { castShadow: false, widthSeg: 12, heightSeg: 8 });
+  fsPortLed.position.set(-0.374, 0.075, D / 2 + 0.018);
+  g.add(fsPortLed);
+
+  // VLESS (violet) — slightly higher on the right, just under the wordmark edge
+  const vlPort = RBox(0.105, 0.074, 0.022, 0.012, frameEdge, { seg: 3, castShadow: false });
+  vlPort.position.set(0.34, 0.086, D / 2 + 0.004);
+  g.add(vlPort);
+  const vlPortRing = torus(0.026, 0.0055, trimGold, { radialSeg: 8, tubularSeg: 28 });
+  vlPortRing.position.set(0.34, 0.086, D / 2 + 0.018);
+  g.add(vlPortRing);
+  const vlPortLed = sphere(0.007, new THREE.MeshBasicMaterial({ color: 0xb58cff, toneMapped: false }), { castShadow: false, widthSeg: 12, heightSeg: 8 });
+  vlPortLed.position.set(0.382, 0.086, D / 2 + 0.018);
+  g.add(vlPortLed);
+
   /* ---------------- front glass ---------------- */
   const glass = new THREE.Mesh(
     new THREE.PlaneGeometry(0.82, 1.7),

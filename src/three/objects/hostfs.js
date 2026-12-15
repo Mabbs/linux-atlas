@@ -8,7 +8,7 @@ import {
 export function buildHostfs(parent) {
   const g = new THREE.Group();
   g.name = 'hostfs';
-  g.position.set(2.04, 0, 0.43);
+  g.position.set(1.92, 0, 0.47);
   g.rotation.y = 0.24;
   g.scale.setScalar(1.16);
   parent.add(g);
@@ -161,6 +161,15 @@ export function buildHostfs(parent) {
     ring.position.set(0.37 + i * 0.02, 0.06, 0.02);
     g.add(ring);
   }
+  // moulded connector: the mint umbilical starts exactly at its mouth
+  const usbPlug = cyl(0.038, 0.043, 0.07, rubber, { segments: 22 });
+  usbPlug.rotation.z = Math.PI / 2;
+  usbPlug.position.set(0.462, 0.06, 0.02);
+  g.add(usbPlug);
+  const usbRing = torus(0.043, 0.005, brass, { radialSeg: 8, tubularSeg: 24 });
+  usbRing.rotation.y = Math.PI / 2;
+  usbRing.position.set(0.476, 0.06, 0.02);
+  g.add(usbRing);
 
   // spill / local glow
   const spill = lightPool(0x65ecd0, 1.15, 0.82, 0.055);

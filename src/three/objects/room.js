@@ -140,11 +140,11 @@ export function buildRoom(scene, env) {
     map: wood.map,
     roughnessMap: wood.rough,
     color: 0xffffff,
-    roughness: 0.44,
+    roughness: 0.56,
     metalness: 0.0,
-    clearcoat: 0.34,
-    clearcoatRoughness: 0.34,
-    envMapIntensity: 0.6,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.55,
+    envMapIntensity: 0.45,
   });
   const desktop = RBox(DESK.width, 0.18, DESK.depth, 0.075, deskMat, { seg: 5 });
   desktop.position.set(0, -0.09, 0);

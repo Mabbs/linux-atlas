@@ -145,11 +145,11 @@ export function buildStatusPod(parent) {
   const led = sphere(0.011, ledMat, { castShadow: false, widthSeg: 14, heightSeg: 10 });
   led.position.set(0.37, -0.243, 0.0715);
   head.add(led);
-  const ledGlow = addGlow(head, 0x7df5d4, [0.37, -0.243, 0.08], 0.16, 0.65);
+  const ledGlow = addGlow(head, 0x7df5d4, [0.37, -0.243, 0.08], 0.125, 0.52);
   const led2 = sphere(0.009, cyanMat, { castShadow: false, widthSeg: 14, heightSeg: 10 });
   led2.position.set(0.325, -0.243, 0.0715);
   head.add(led2);
-  addGlow(head, 0x7ce9ff, [0.325, -0.243, 0.08], 0.13, 0.55);
+  addGlow(head, 0x7ce9ff, [0.325, -0.243, 0.08], 0.1, 0.42);
 
   // halo around pod
   addGlow(head, 0x57d8e8, [0, 0.02, -0.1], 1.5, 0.16);
@@ -165,7 +165,7 @@ export function buildStatusPod(parent) {
     update(time) {
       const v = 0.74 + 0.26 * Math.sin(time * 2.6);
       ledMat.color.setRGB(0.45 + 0.4 * v, 0.85 + 0.12 * v, 0.75 + 0.15 * v);
-      ledGlow.material.opacity = 0.35 + 0.35 * v;
+      ledGlow.material.opacity = 0.28 + 0.28 * v;
       led2.material.color.setRGB(0.45 + 0.35 * v, 0.78 + 0.17 * v, 0.88 + 0.1 * v);
       if (time - last > 0.2) {
         last = time;

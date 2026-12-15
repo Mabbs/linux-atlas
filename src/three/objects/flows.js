@@ -40,33 +40,65 @@ export function buildFlows(parent, env, anchors = {}) {
   plugTipB.rotation.y = -0.22;
   root.add(plugTipB);
 
-  // hostfs drive ↔ tower
+  /* hostfs drive ↔ tower -------------------------------------------------
+   * The mint umbilical leaves the drive's USB-C strain relief and ends in a
+   * moulded plug seated in a socket on the tower's lower-front panel (tower
+   * local -0.30, 0.115, 0.82 → world ≈ 2.388, 0.115, 0.115). Both ends are
+   * physical connectors; nothing floats and the tube continues inside the
+   * tower shell. */
   const fsCable = tube([
-    [2.48, 0.068, 0.38],
-    [2.7, 0.032, 0.47],
-    [2.75, 0.03, 0.3],
-    [2.59, 0.03, 0.17],
-    [2.42, 0.075, 0.115],
-  ], 0.017, rubberMint, { segments: 40, radialSegments: 9 });
+    [2.486, 0.069, 0.356],   // mouth of the drive-side connector
+    [2.60, 0.046, 0.405],
+    [2.715, 0.03, 0.37],
+    [2.752, 0.028, 0.28],
+    [2.70, 0.032, 0.20],
+    [2.60, 0.042, 0.155],
+    [2.49, 0.058, 0.158],
+    [2.405, 0.071, 0.165],   // approaches along the socket axis
+    [2.362, 0.075, 0.142],   // inside the moulded plug
+    [2.369, 0.075, 0.111],   // socket mouth
+    [2.38, 0.075, 0.062],    // tucked inside the tower shell
+  ], 0.0175, rubberMint, { segments: 72, radialSegments: 9 });
   root.add(fsCable);
-  const fsPlugA = RBox(0.06, 0.05, 0.075, 0.013, plugDark, { seg: 2 });
-  fsPlugA.position.set(2.48, 0.07, 0.38);
-  fsPlugA.rotation.y = 0.36;
-  root.add(fsPlugA);
 
-  // portal ↔ tower (violet umbilical)
+  // plug housing on the tower end: aligned with the tower's front normal (-0.22 rad),
+  // sitting below the wordplate so it never covers the front lettering.
+  const fsPlugTower = RBox(0.092, 0.066, 0.086, 0.022, plugDark, { seg: 3 });
+  fsPlugTower.position.set(2.362, 0.075, 0.142);
+  fsPlugTower.rotation.y = -0.22;
+  root.add(fsPlugTower);
+  const fsPlugCollar = RBox(0.104, 0.022, 0.024, 0.008, plugBrass, { seg: 2, castShadow: false });
+  fsPlugCollar.position.set(2.353, 0.075, 0.177);
+  fsPlugCollar.rotation.y = -0.22;
+  root.add(fsPlugCollar);
+  const fsPlugLed = RBox(0.03, 0.011, 0.012, 0.005, new THREE.MeshBasicMaterial({ color: 0x8bffe3, toneMapped: false }), { seg: 2, castShadow: false });
+  fsPlugLed.position.set(2.335, 0.104, 0.173);
+  fsPlugLed.rotation.y = -0.22;
+  root.add(fsPlugLed);
+
+  // portal ↔ tower (violet umbilical): runs from under the portal cradle to the
+  // tower's lower-right front panel, where it seats in the violet socket.
   const vlessCable = tube([
     [2.8, 0.036, 1.3],
     [3.06, 0.028, 1.12],
     [3.32, 0.028, 0.82],
-    [3.36, 0.028, 0.5],
-    [3.26, 0.075, 0.19],
-  ], 0.015, rubberViolet, { segments: 44, radialSegments: 9 });
+    [3.37, 0.028, 0.52],
+    [3.345, 0.03, 0.37],
+    [3.24, 0.052, 0.30],
+    [3.09, 0.078, 0.292],
+    [3.006, 0.086, 0.287],   // seated inside the plug housing
+    [2.986, 0.089, 0.235],   // tucked inside the tower shell
+  ], 0.0155, rubberViolet, { segments: 56, radialSegments: 9 });
   root.add(vlessCable);
-  const vPlug = RBox(0.06, 0.05, 0.075, 0.013, plugDark, { seg: 2 });
-  vPlug.position.set(3.26, 0.078, 0.19);
-  vPlug.rotation.y = -0.3;
+  // plug on the tower's violet socket (socket world ≈ 3.013, .086, .256; normal (-.218, 0, .976))
+  const vPlug = RBox(0.07, 0.058, 0.082, 0.016, plugDark, { seg: 3 });
+  vPlug.position.set(3.006, 0.086, 0.287);
+  vPlug.rotation.y = -0.22;
   root.add(vPlug);
+  const vPlugRing = RBox(0.076, 0.012, 0.012, 0.005, new THREE.MeshBasicMaterial({ color: 0xb58cff, toneMapped: false }), { seg: 2, castShadow: false });
+  vPlugRing.position.set(2.996, 0.086, 0.332);
+  vPlugRing.rotation.y = -0.22;
+  root.add(vPlugRing);
 
   /* ---------------- glow packet system ---------------- */
   const glowTex = glowTexture('#fff', '#fff0', 128);
@@ -106,7 +138,7 @@ export function buildFlows(parent, env, anchors = {}) {
       n: 8, colors: [0x8fdcff, 0xffc777, 0xb9ecff, 0x8fdcff], speed: [0.075, 0.13], kind: 'direct', size: [0.1, 0.18], fadeEnd: true,
     },
     {
-      id: 'fs', curve: mkCurve([[2.34, 0.62, 0.06], [2.14, 0.8, 0.42], [2.32, 0.44, 0.58], [2.5, 0.14, 0.4]]),
+      id: 'fs', curve: mkCurve([[2.42, 0.34, 0.11], [2.32, 0.6, 0.22], [2.13, 0.64, 0.4], [2.0, 0.42, 0.52]]),
       n: 4, colors: [0x96f18a, 0x7cf4d2, 0xa6f7c8], speed: [0.18, 0.25], kind: 'hostfs', size: [0.07, 0.11],
     },
     {
@@ -114,7 +146,7 @@ export function buildFlows(parent, env, anchors = {}) {
       n: 6, colors: [0xff8fb6, 0xffc777, 0x8fffe2, 0xff8fb6], speed: [0.2, 0.34], kind: 'always', size: [0.07, 0.11],
     },
     {
-      id: 'portal', curve: mkCurve([[3.28, 0.5, 0.16], [3.25, 0.95, 0.58], [2.99, 1.0, 1.13], portalEye]),
+      id: 'portal', curve: mkCurve([[3.06, 0.5, 0.16], [3.25, 0.95, 0.58], [2.99, 1.0, 1.13], portalEye]),
       n: 6, colors: [0xc09bff, 0xff7fbd, 0x8feaff, 0xc09bff], speed: [0.17, 0.28], kind: 'vless', size: [0.08, 0.13],
     },
     {

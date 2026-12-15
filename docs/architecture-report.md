@@ -354,10 +354,20 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 
 **「MAYX//LINUX · 桌面架构观测站」**：把一台 Linux 摆进深夜书房的书桌。不是仪表盘式文档，而是一个可环绕、可点击、有镜头语言的 three.js 场景；每一件物品都是一个架构入口。
 
-- 技术：Vite 7 + three.js r180（`three@^0.180.0`）；自定义 WebGL 场景、`EffectComposer` + `UnrealBloomPass` + `OutputPass`、ACES tone mapping、PCFSoft 阴影（首帧烘焙）、动态 CanvasTexture、ShaderMaterial（光环、漩涡传送门、光锥）、粒子 Sprite、OrbitControls 带角度/距离限制。
-- 渲染与性能：基础 DPR 上限 1.5；`?quality=high` 可锁定全画质（截图与 QA 即用此模式）。默认 auto 模式会识别弱 GPU（本机为 Intel KBL 核显）从 0.62× 内部渲染分辨率起步，并在启动 3 秒后按 1.5 秒窗口监测实际帧率，自动降到 0.5× 内部渲染（UI/文字仍为原生分辨率），同时触发 `body.is-lowfx` 去掉颗粒混合与毛玻璃等最贵的合成效果；帧率回升时也会缓慢回升。**实测（1440×900，headless Chrome + Metal，Intel KBL 核显，机器负载会带来波动）**：全画质约 8–13 fps；auto 模式稳定后约 15–29 fps（总览约 15–22，面板特写约 15–29）；首帧约 3–10 s（无头环境冷启动波动，含 shader 编译与首帧阴影烘焙）。在有独立显卡或 Apple Silicon 的设备上预期明显更快，但本环境未测试。
+- 技术：Vite 7 + three.js r180（`three@^0.180.0`）；自定义 WebGL 场景、`EffectComposer` + `UnrealBloomPass` + `OutputPass`、ACES tone mapping、PCFSoft 阴影（首帧烘焙）、动态 CanvasTexture、ShaderMaterial（光环、漩涡传送门、视空间柔边光柱）、粒子 Sprite、OrbitControls 带角度/距离限制。
+- 渲染与性能：基础 DPR 上限 1.5；`?quality=high` 可锁定全画质（截图与 QA 即用此模式）。默认 auto 模式会识别弱 GPU（本机为 Intel KBL 核显）从 0.62× 内部渲染分辨率起步，并在启动 3 秒后按 1.5 秒窗口监测实际帧率，自动降到 0.5× 内部渲染（UI/文字仍为原生分辨率），同时触发 `body.is-lowfx` 去掉颗粒混合与毛玻璃等最贵的合成效果；帧率回升时也会缓慢回升。**实测（1440×900，headless Chrome + Metal，Intel KBL 核显，机器负载会带来波动）**：全画质约 7–13 fps；auto 模式稳定后约 13–29 fps；首帧约 3–10 s（无头环境冷启动波动，含 shader 编译与首帧阴影烘焙）。在有独立显卡或 Apple Silicon 的设备上预期明显更快，但本环境未测试。
 - 版式：深色虚空 + 巨型渐变光环；左侧衬线斜体标题与宋体混排；HUD 顶栏、底部胶囊 dock、10 个带编号的 3D 锚点、右侧磨砂详情面板（桌面）/底部抽屉（≤900 px）；`架构图谱` 是六章长篇图文报告（约 8,700 px 桌面滚动 / 18,700 px 移动端），把全量分析做成可读的叙事。
+- **导览构图 ↔ 自由视角**：默认总览是为 hero 文案专门构图的；一旦拖拽/滚轮使相机方位偏离 >0.085 rad（约 4.9°）、俯仰偏离 >0.07 rad 或距离变化 >16%，`main.js` 的 `updateExploring()` 进入 `body.is-exploring`：左侧 hero 淡出并解除指针事件、左侧暗角减弱、左上出现「自由视角 · 拖动旋转 · 滚轮缩放 · 点底部全景回到导览」胶囊；点「全景」飞回、或手动把镜头拖回导览构图后 hero 淡入。`自己逛逛` 是预先设计的小幅推镜（Δaz≈0.036 rad），因此保留文案。这样旋转时不再出现标题压在光束/物件上、亮色物件从字缝里透出来的观感。
 - 状态：单页无后端；hash 路由 `#terminal`…`#entropy` 可直接深链到某个机关；浏览器前进/后退可用。`Esc` 先关图谱再关面板；`←/→` 切换上一站/下一站。
+
+#### 第二轮观感修整（响应「光影穿模 / 挂载盘线头 / 其他细节」反馈）
+
+| 问题 | 处理 | 可核对位置 |
+|---|---|---|
+| 旋转时光影「穿模」、光锥像硬边半透明片切过模型与 hero 文案 | 1) 台灯光束从硬边 `MeshBasicMaterial` 加法圆柱改为自定义 `ShaderMaterial`：以视空间法线·视线夹角 `smoothstep(0,0.82)` 把圆柱轮廓渐隐到 0（任何角度都不出现直边），并按 `tHit` 在桌面平面收尾、用纵向 alpha 梯度让光柱在桌面渐隐；2) 聚光灯 19→13.5、反弹点光移到 y=.8 并降至 .55、桌面 clearcoat .34→.12 / roughness .44→.56，消除近景被烧白的高光团，保留木纹；3) 自由视角时 hero 淡出（见上） | `src/three/objects/lamp.js`、`room.js`、`main.js`、`style.css`；`screenshots/25-free-orbit.png`、`05-blog.png`、`10-isolation.png` |
+| 挂载盘线头像断了 | 挂载盘左移（2.04,.43 → 1.92,.47），压线套外新增模压 USB-C 接头；重新走线（11 个控制点）让线从接头出发、绕行后进入机箱下前板的实体插座——塔端有插头壳体、黄铜压环、薄荷指示灯，管身穿过插座继续伸入机箱内部（不会悬空收尾）。机箱同步增加薄荷 hostfs 插座与紫色 VLESS 插座，紫色 VLESS 线也改为真实插进插座并收进机箱；两个插头位于铭牌下方，不遮字标 | `hostfs.js`、`flows.js`、`tower.js`；`screenshots/06-hostfs.png`（近景清晰可见驱动端接头 → 线 → 机箱端插头）、`25-free-orbit.png` |
+| 旋转到侧面时整块机箱是黑板、缺少细节 | 左右两侧新增 588×900 程序化拉丝检修面板：`WASM Rig 01` 大标（按 `measureText` 动态排版，三段不重叠）、`LINUX 7.1.5 · WASM32 · SMP`、散热鼓图案 + 3D 黄铜环/机加工轮毂/暖光芯、`virtio,wasm · PACKED VQ + IRQ`、设备标签、四角螺丝与槽纹 | `tower.js`；`screenshots/25-free-orbit.png`、`03-kernel.png`、`09-status.png` |
+| 其他细节 | 天线端光晕 .32→.25 并降低脉动透明度；状态屏两颗 LED 光晕与不透明度收小；咖啡蒸汽 26 个大团 → 20 个更小/更淡的细缕，去掉低角度的灰雾柱；暗角在探索态减弱；低画质模式同样关闭「自由视角」提示的毛玻璃 | `gateway.js`、`statuspod.js`、`mug.js`、`main.js`、`style.css` |
 
 ### 8.2 十件物品 ↔ 十层真相
 
@@ -403,7 +413,7 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 
 - **原仓库**：`mabbs-linux/` 为干净克隆，未修改；`HEAD 37325d9`；tracked 53 文件 6,622,918 B。
 - **initramfs**：独立 Python 解包得到 36 条真实条目 + trailer、大小/权限/SHA 清单；Node 22 与真实浏览器中启动原版 initramfs，验证 `uname`、`httpd`、`status.cgi`。
-- **网站**：Vite 7 构建成功（JS 782.95 kB / gzip 220.73 kB；CSS 76.42 kB / gzip 18.13 kB；字体约 213 kB）；`dist/` 仅 **1.1 MB**，不含任何原版运行时或 `live` 副本。
+- **网站**：Vite 7 构建成功（第二轮修整后：JS 790.90 kB / gzip 223.22 kB；CSS 78.00 kB / gzip 18.39 kB；字体约 213 kB）；`dist/` 仅约 **1.1 MB**，不含任何原版运行时或 `live` 副本。
 - **GitHub Pages 部署**：`.github/workflows/deploy.yml` 在 push `main` 后执行 `npm ci → npm run build → upload-pages-artifact → deploy-pages`；发布前校验 `dist/index.html`、无 `dist/live`/原版运行时（`vmlinux`、`initramfs`、`busybox`）、构建产物包含上游真实启动外链。2026-12-15 首次运行 [Actions #49517754613](https://github.com/Mabbs/linux-atlas/actions/runs/49517754613)：Build static atlas 与 Deploy to GitHub Pages 两个 job 均 success；上线地址 <https://mabbs.github.io/linux-atlas/> 返回 HTTP 200，标题与相对资源正确；`/linux-atlas/live/`、`/linux-atlas/vmlinux.wasm`、`/linux-atlas/initramfs.cpio`、`/linux-atlas/vendor/linux/vmlinux.wasm` 均返回 **404**，证明上游运行时没有进入 Pages 产物。
 - **上线后全量回归**：针对 `https://mabbs.github.io/linux-atlas/` 重新运行整套 headless Chrome QA（桌面十站 + 演示终端 `list 1` + VLESS/hostfs 开关 + 图谱 25 行/10 卡/6 数据流卡 + 图谱→P2P + `Esc` 回总览；移动端 390×844 触摸「下一站」02→03 与关闭；上游真实终端 `ready`、`isolated=true`、0 errors）：全部通过，`screenshots/qa-report.json` 即这次上线回归的机器可读记录（`tested_at = 2026-12-15T10:23:13+00:00`，`base = https://mabbs.github.io/linux-atlas/`）。上线实拍见 `screenshots/24-pages-deployed.png`。
 - **桌面（1440×900，Chrome + Metal，`?quality=high` 锁定全画质）**：总览、10 个机关面板全部打开无控制台错误；面板宽度/滚动正常（`scrollHeight` 1031–1261 px，`clientHeight` 526–547 px）；终端 `list 1` / `show 5` / `ls /bin` 输出命中预期；hostfs 解绑/挂载状态同步；VLESS 开关切换 `env.state.vlessMode` 与状态文案；熵滴新增；架构图谱 6 个导航、25 行 initramfs 表、10 张机关卡、6 张数据流卡；从图谱卡片跳转到 P2P 面板成功；`Esc` 回到总览、hash 清除、pins 恢复。
@@ -411,7 +421,8 @@ Direct 模式的边界：guest 发起的任意 TCP/UDP 并不真正通用——�
 - **深链**：直接访问 `#vless`（生产构建）可自动打开面板（等待首帧后滑入，`transform:none`）；关闭后 hash 清空。
 - **移动端（390×844，DPR 2，触摸）**：总览无横向溢出（`scrollWidth=390`）；底部 dock 可横滑；点击「内核」→ 触摸「下一站」正确到 03 网关（修复了一次隐藏 dock 挡住面板按钮的 bug）→ 关闭回总览；图谱 `scrollWidth=390`，时间线不再强制撑宽；无控制台错误。
 - **真实启动外链**：站点顶栏与图谱页脚均为 `https://mabbs.github.io/linux/`（`target=_blank`，不内嵌、不代理）；headless Chrome 实测线上终端 `ready` 且显示完整帮助，截图见 [`screenshots/23-live-online.png`](../screenshots/23-live-online.png)。分析阶段曾在工作区临时副本上验证原版启动与 coi 自刷新（一次 `Failed to fetch` 后 ready）；该副本已从本站仓库/构建产物中移除，`public/live` 不再存在。
-- **产物**：最终截图 24 张（桌面/机关 18、上线实拍 1、移动 4、上游线上终端 1）+ `qa-report.json` 在 [`screenshots/`](../screenshots/)；测量来自硬件加速 Chrome（`--use-angle=metal`）的无头环境（本机 Intel KBL 核显），首帧与帧率受冷启动/机器负载影响会波动，不代表前台真机或其它 GPU 的上限。复现 QA 时在 URL 后加 `?quality=high` 即可得到与截图一致的全画质；不加参数为默认自适应模式。
+- **第二轮视觉修整回归（本地生产构建）**：多角度拖拽截图（左中、右中、左低、右低、俯视、左近、右近）确认光柱柔边、无硬边切模；`is-exploring` 在拖拽后为 true、`heroOpacity=0`、`hintOpacity=1`，点「全景」后恢复 false / 1 / 0，`自己逛逛` 不隐藏 hero，自由视角下点 pin 可打开博客面板、`Esc` 后 hero 回归。挂载盘近景确认驱动端 USB-C 接头、薄荷线、机箱端插头与插座连续；十站面板、终端 `list 1`、hostfs/VLESS 开关、图谱→P2P、移动端 390×844 全部再次通过，**0 console/page error**。`screenshots/25-free-orbit.png`、`06-hostfs.png` 已更新。
+- **产物**：最终截图 25 张（桌面/机关 18、自由视角 1、上线实拍 1、移动 4、上游线上终端 1）+ `qa-report.json` 在 [`screenshots/`](../screenshots/)；测量来自硬件加速 Chrome（`--use-angle=metal`）的无头环境（本机 Intel KBL 核显），首帧与帧率受冷启动/机器负载影响会波动，不代表前台真机或其它 GPU 的上限。复现 QA 时在 URL 后加 `?quality=high` 即可得到与截图一致的全画质；不加参数为默认自适应模式。
 
 ### 已知限制
 

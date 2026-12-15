@@ -47,6 +47,34 @@ if (QUALITY === 'high') stage.lockQuality(1);
 // exposed for QA / debugging and for readers who want to poke at the rig
 window.__atlas = { stage, world: stage.world, setRenderScale: (s) => { stage.qualityLocked = true; stage.setRenderScale(s); } };
 
+/* When the visitor orbits away from the curated overview framing, hide the
+ * editorial hero so the full desk can take the stage; the hero returns once
+ * the camera comes back near the overview pose (e.g. via the 全景 button). */
+let exploring = false;
+function orbitOf(pos, target) {
+  const dx = pos[0] - target[0], dy = pos[1] - target[1], dz = pos[2] - target[2];
+  const dist = Math.hypot(dx, dy, dz) || 1;
+  return { az: Math.atan2(dx, dz), pol: Math.acos(Math.max(-1, Math.min(1, dy / dist))), dist };
+}
+function setExploring(v) {
+  if (exploring === v) return;
+  exploring = v;
+  body.classList.toggle('is-exploring', v);
+  window.__atlas.exploring = v;
+}
+function updateExploring() {
+  if (!stage || activeId || atlasOpen) return;
+  const ov = resolvePose('overview');
+  const ref = orbitOf(ov.pos, ov.target);
+  const cur = orbitOf(stage.camera.position.toArray(), stage.controls.target.toArray());
+  const dAz = Math.abs(Math.atan2(Math.sin(cur.az - ref.az), Math.cos(cur.az - ref.az)));
+  const dPol = Math.abs(cur.pol - ref.pol);
+  const dDist = Math.abs(cur.dist / ref.dist - 1);
+  const away = dAz > 0.085 || dPol > 0.07 || dDist > 0.16;
+  if (away) setExploring(true);
+  else if (exploring && !stage.flight) setExploring(false);
+}
+
 let isMobile = window.innerWidth <= 900;
 body.classList.toggle('is-mobile', isMobile);
 
@@ -581,6 +609,7 @@ function frame(now) {
   const elapsed = Math.max(0, (now - startTime) / 1000);
   try {
     stage.update(dt);
+    updateExploring();
     stage.world.update(dt, elapsed);
     stage.render();
     if (pinsVisible && !activeId && !atlasOpen) updatePins();
